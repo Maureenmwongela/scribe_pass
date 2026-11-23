@@ -1,0 +1,23 @@
+
+Hello <%= @user.full_name %>,
+
+We are pleased to confirm that your writing assignment has been successfully submitted to ScribePass.
+
+**Assignment:** <%= @writing_task.title %>
+
+**Submission date:** <%= @submission.created_at.strftime("%d %B %Y at %I:%M %p") %>
+
+**Current status:** Under Review
+
+Your submission has been received and is now awaiting review by our team.
+
+We appreciate your participation in ScribePass and your commitment to developing your writing and summarisation skills.
+
+We will communicate with you once the review process has been completed.
+
+Thank you for choosing ScribePass.
+
+Kind regards,
+
+**ScribePass Team**  
+scribepas@gmail.com

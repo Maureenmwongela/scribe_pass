@@ -1,0 +1,70 @@
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="logo">Scribe<span>Pass</span></div>
+
+    <h1>Welcome Back</h1>
+
+    <p class="auth-subtitle">
+      Log in to continue your writing journey.
+    </p>
+
+    <% if flash[:alert] %>
+      <div class="form-errors">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <%= form_with url: login_path, method: :post do |form| %>
+
+      <div class="form-group">
+        <%= form.label :email, "Email Address" %>
+        <%= form.email_field :email,
+            placeholder: "Enter your email address",
+            required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :password, "Password" %>
+
+        <div class="password-wrapper">
+          <%= form.password_field :password,
+              placeholder: "Enter your password",
+              required: true,
+              id: "login_password" %>
+
+          <button type="button"
+                  class="toggle-password"
+                  onclick="togglePassword('login_password', this)">
+            Show
+          </button>
+        </div>
+      </div>
+
+      <%= form.submit "Log In", class: "auth-submit" %>
+
+    <% end %>
+
+    <p class="auth-footer">
+      Don't have an account?
+      <%= link_to "Create Account", new_registration_path, class: "auth-link" %>
+    </p>
+
+    <%= link_to "← Back to Home", root_path, class: "back-home" %>
+
+  </div>
+</div>
+
+<script>
+  function togglePassword(fieldId, button) {
+    const passwordField = document.getElementById(fieldId);
+
+    if (passwordField.type === "password") {
+      passwordField.type = "text";
+      button.textContent = "Hide";
+    } else {
+      passwordField.type = "password";
+      button.textContent = "Show";
+    }
+  }
+</script>

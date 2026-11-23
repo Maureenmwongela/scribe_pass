@@ -1,0 +1,66 @@
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <div class="logo">Scribe<span>Pass</span></div>
+      <p>SUBMIT YOUR WORK</p>
+    </div>
+
+    <div class="dashboard-user">
+      <span><%= current_user.full_name %></span>
+
+      <%= link_to "Dashboard", dashboard_path,
+          class: "dashboard-card-link" %>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <div class="dashboard-welcome">
+      <p class="eyebrow">YOUR WRITING JOURNEY</p>
+      <h1><%= @writing_task.title %></h1>
+      <p><%= @writing_task.description %></p>
+    </div>
+
+    <div class="dashboard-profile">
+
+      <h2>Assignment Instructions</h2>
+
+      <p><%= simple_format(@writing_task.instructions) %></p>
+
+      <hr>
+
+      <h2>Write Your Submission</h2>
+
+      <%= form_with model: [@writing_task, @submission] do |form| %>
+
+        <% if @submission.errors.any? %>
+          <div class="form-errors">
+            <% @submission.errors.full_messages.each do |message| %>
+              <p><%= message %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="form-group">
+          <%= form.label :content, "Your completed assignment" %>
+
+          <%= form.text_area :content,
+              rows: 15,
+              placeholder: "Write your assignment here...",
+              required: true %>
+        </div>
+
+        <%= form.submit "Submit Assignment", class: "auth-submit" %>
+
+      <% end %>
+
+      <%= link_to "← Back to Assignment",
+          writing_task_path(@writing_task),
+          class: "dashboard-back" %>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,84 @@
+
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <div class="logo">Scribe<span>Pass</span></div>
+      <p>MEMBER DASHBOARD</p>
+    </div>
+
+    <div class="dashboard-user">
+      <span><%= current_user.full_name %></span>
+
+      <%= button_to "Log Out", logout_path,
+          method: :delete,
+          class: "logout-btn" %>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <div class="dashboard-welcome">
+      <p class="eyebrow">YOUR WRITING JOURNEY</p>
+
+      <h1>Welcome back, <%= current_user.full_name %>!</h1>
+
+      <p>
+        Your ScribePass workspace is ready.
+        Keep learning, practising and developing your writing skills.
+      </p>
+    </div>
+
+    <div class="dashboard-stats">
+
+      <div class="dashboard-card">
+        <div class="dashboard-icon">📚</div>
+        <h3>Available Tasks</h3>
+        <p>Explore writing assignments and learning activities.</p>
+        <%= link_to "View My Submissions",
+    submissions_path,
+    class: "dashboard-card-link" %>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dashboard-icon">📝</div>
+        <h3>My Submissions</h3>
+        <p>View and track your submitted writing assignments.</p>
+        <span>Coming Soon</span>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dashboard-icon">👑</div>
+        <h3>Membership</h3>
+        <p>View your membership information and access status.</p>
+        <span>Not Activated</span>
+      </div>
+
+      <div class="dashboard-card">
+  <div class="dashboard-icon">📚</div>
+  <h3>Available Tasks</h3>
+  <p>Explore writing assignments and learning activities.</p>
+
+  <%= link_to "Explore Writing Tasks",
+      writing_tasks_path,
+      class: "dashboard-card-link" %>
+</div>
+
+    </div>
+
+    <div class="dashboard-profile">
+      <h2>My Account Information</h2>
+
+      <p><strong>Full Name:</strong> <%= current_user.full_name %></p>
+
+      <p><strong>Email Address:</strong> <%= current_user.email %></p>
+
+      <p><strong>Account Status:</strong> Active</p>
+    </div>
+
+    <%= link_to "← Back to ScribePass Home", root_path,
+        class: "dashboard-back" %>
+
+  </div>
+
+</div>

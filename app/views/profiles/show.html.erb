@@ -1,0 +1,37 @@
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <div class="logo">Scribe<span>Pass</span></div>
+      <p>MY PROFILE</p>
+    </div>
+
+    <div class="dashboard-user">
+      <span><%= current_user.full_name %></span>
+      <%= button_to "Log Out", logout_path,
+          method: :delete,
+          class: "logout-btn" %>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <div class="dashboard-profile">
+      <h2>My Profile Information</h2>
+
+      <p><strong>Full Name:</strong> <%= @user.full_name %></p>
+
+      <p><strong>Email Address:</strong> <%= @user.email %></p>
+
+      <p><strong>Account Status:</strong> Active</p>
+
+      <%= link_to "Edit My Profile", edit_profile_path,
+          class: "auth-submit" %>
+    </div>
+
+    <%= link_to "← Back to Dashboard", dashboard_path,
+        class: "dashboard-back" %>
+
+  </div>
+
+</div>

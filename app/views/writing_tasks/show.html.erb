@@ -1,0 +1,53 @@
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <div class="logo">Scribe<span>Pass</span></div>
+      <p>ASSIGNMENT DETAILS</p>
+    </div>
+
+    <div class="dashboard-user">
+      <span><%= current_user.full_name %></span>
+
+      <%= link_to "All Tasks", writing_tasks_path,
+          class: "dashboard-card-link" %>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <div class="dashboard-profile">
+
+      <p class="eyebrow">WRITING ASSIGNMENT</p>
+
+      <h1><%= @writing_task.title %></h1>
+
+      <h3>About This Assignment</h3>
+      <p><%= @writing_task.description %></p>
+
+      <hr>
+
+      <h3>Instructions</h3>
+
+      <p style="white-space: pre-line;">
+        <%= @writing_task.instructions %>
+      </p>
+
+      <% if current_user.admin? %>
+        <%= link_to "Edit This Task",
+            edit_writing_task_path(@writing_task),
+            class: "dashboard-card-link" %>
+      <% end %>
+
+    </div>
+
+    <%= link_to "← Back to Writing Tasks",
+        writing_tasks_path,
+        class: "dashboard-back" %>
+
+  </div>
+
+</div>
+<%= link_to "Submit This Assignment",
+    new_writing_task_submission_path(@writing_task),
+    class: "register-btn" %>

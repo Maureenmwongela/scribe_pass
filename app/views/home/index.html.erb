@@ -1,0 +1,211 @@
+
+<div class="site-wrapper">
+
+  
+<header class="navbar">
+<div class="logo">Scribe<span>Pass</span></div>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#how-it-works">How It Works</a>
+  <a href="#about">About Us</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<div class="nav-actions">
+<% if current_user %>
+<span class="welcome-user">
+  Welcome, <%= current_user.full_name %>
+</span>
+
+<%= link_to "My Dashboard", dashboard_path,
+    class: "register-btn" %>
+
+<%= button_to "Log Out", logout_path,
+    method: :delete,
+    class: "logout-btn" %>
+<% else %>
+<%= link_to "Log In", login_path, class: "login-btn" %>
+
+<%= link_to "Get Started", new_registration_path,
+    class: "register-btn" %>
+<% end %>
+</div>
+</header>
+
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <p class="eyebrow">YOUR WRITING JOURNEY STARTS HERE</p>
+
+      <h1>Turn What You Read Into <span>What You Write.</span></h1>
+
+      <p class="hero-description">
+        Develop your research, reading and writing skills through
+        structured summarisation tasks and a supportive writing platform.
+      </p>
+
+      <div class="hero-buttons">
+      <%= link_to "Join ScribePass", new_registration_path, class: "register-btn" %>
+        <a href="#how-it-works" class="learn-btn">Discover How It Works</a>
+      </div>
+
+      <p class="hero-note">Read. Summarise. Submit. Get Started.</p>
+    </div>
+
+    <div class="hero-card">
+      <div class="document-icon">✍️</div>
+      <h3>Your next writing journey</h3>
+      <p>Read thoughtfully. Write clearly. Grow confidently.</p>
+      <div class="progress-line">
+        <div></div>
+      </div>
+      <small>Every great writer starts somewhere.</small>
+    </div>
+  </section>
+
+  <section class="how-section" id="how-it-works">
+    <p class="eyebrow">SIMPLE AND STRUCTURED</p>
+    <h2>How ScribePass Works</h2>
+    <p>Follow a clear process as you build your writing skills.</p>
+
+    <div class="steps">
+      <div class="step">
+        <span>01</span>
+        <h3>Create an Account</h3>
+        <p>Register to begin your journey on ScribePass.</p>
+      </div>
+
+      <div class="step">
+        <span>02</span>
+        <h3>Complete a Writing Task</h3>
+        <p>Read an assigned article or report and prepare your summary.</p>
+      </div>
+
+      <div class="step">
+        <span>03</span>
+        <h3>Submit Your Work</h3>
+        <p>Send your summary for review and receive feedback.</p>
+      </div>
+
+      <div class="step">
+        <span>04</span>
+        <h3>Access Your Membership</h3>
+        <p>Review the membership terms and activate access to platform features.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="benefits-section" id="benefits">
+<p class="eyebrow">WHY CHOOSE SCRIBEPASS?</p>
+<h2>Build Skills That Open Doors</h2>
+<p class="benefits-intro">
+  Get a structured environment to practise, improve and grow as a writer.
+</p>
+
+<div class="benefits-grid">
+
+  <div class="benefit-card">
+    <div class="benefit-icon">📚</div>
+    <h3>Research Practice</h3>
+    <p>Explore different topics and learn how to identify important information.</p>
+  </div>
+
+  <div class="benefit-card">
+    <div class="benefit-icon">✍️</div>
+    <h3>Writing Development</h3>
+    <p>Improve your summarisation, grammar, clarity and communication skills.</p>
+  </div>
+
+  <div class="benefit-card">
+    <div class="benefit-icon">📋</div>
+    <h3>Structured Assignments</h3>
+    <p>Work through organised writing tasks and submit your work for review.</p>
+  </div>
+
+  <div class="benefit-card">
+    <div class="benefit-icon">📈</div>
+    <h3>Track Your Progress</h3>
+    <p>Access your writing activities and follow your development over time.</p>
+  </div>
+
+</div>
+
+<section class="plans-section" id="plans">
+  <p class="eyebrow">MEMBERSHIP OPTIONS</p>
+  <h2>Choose Your Learning Journey</h2>
+  <p class="plans-intro">
+    Explore the membership options available on ScribePass.
+  </p>
+
+  <div class="plans-grid">
+
+    <div class="plan-card">
+      <h3>Starter</h3>
+      <p class="plan-description">For beginners getting started.</p>
+      <h2>Coming Soon</h2>
+      <ul>
+        <li>Platform account</li>
+        <li>Access to introductory tasks</li>
+        <li>Writing practice</li>
+        <li>Progress tracking</li>
+      </ul>
+      <a href="#" class="plan-btn">Explore Plan</a>
+    </div>
+
+    <div class="plan-card featured-plan">
+      <span class="popular-label">FEATURED</span>
+      <h3>Professional</h3>
+      <p class="plan-description">For dedicated writing learners.</p>
+      <h2>Coming Soon</h2>
+      <ul>
+        <li>Everything in Starter</li>
+        <li>Additional writing activities</li>
+        <li>Submission history</li>
+        <li>Progress development</li>
+      </ul>
+      <a href="#" class="plan-btn">Explore Plan</a>
+    </div>
+
+    <div class="plan-card">
+      <h3>Premium</h3>
+      <p class="plan-description">For an extended platform experience.</p>
+      <h2>Coming Soon</h2>
+      <ul>
+        <li>Everything in Professional</li>
+        <li>Extended task access</li>
+        <li>Additional learning resources</li>
+        <li>Enhanced dashboard features</li>
+      </ul>
+      <a href="#" class="plan-btn">Explore Plan</a>
+    </div>
+
+  </div>
+</section>
+
+
+<div class="membership-note">
+  <h3>Transparent Membership</h3>
+  <p>
+    Membership fees provide access to ScribePass platform features.
+    Payment does not guarantee employment, paid assignments or earnings.
+    Membership terms and fees will be explained before payment.
+  </p>
+</div>
+</section>
+
+
+  <section class="about-section" id="about">
+    <h2>More Than Just Writing</h2>
+    <p>
+      ScribePass is a platform designed to help people practise research,
+      comprehension, summarisation and written communication.
+    </p>
+  </section>
+
+  <footer id="contact">
+    <div class="logo">Scribe<span>Pass</span></div>
+    <p>Read. Summarise. Submit. Get Started.</p>
+    <p>&copy; 2026 ScribePass. All rights reserved.</p>
+  </footer>
+
+</div>

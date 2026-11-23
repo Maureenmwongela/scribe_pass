@@ -1,0 +1,96 @@
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="logo">Scribe<span>Pass</span></div>
+
+    <h1>Create Your Account</h1>
+    <p class="auth-subtitle">
+      Join ScribePass and begin your writing journey.
+    </p>
+
+    <% if @user.errors.any? %>
+      <div class="form-errors">
+        <h3>Please correct the following:</h3>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @user, url: registrations_path do |form| %>
+
+      <div class="form-group">
+        <%= form.label :full_name, "Full Name" %>
+        <%= form.text_field :full_name, placeholder: "Enter your full name", required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :email, "Email Address" %>
+        <%= form.email_field :email, placeholder: "Enter your email address", required: true %>
+      </div>
+
+      <div class="form-group">
+  <%= form.label :password, "Password" %>
+
+  <div class="password-wrapper">
+    <%= form.password_field :password,
+        placeholder: "Create a strong password",
+        required: true,
+        id: "user_password" %>
+
+    <button type="button" class="toggle-password"
+            onclick="togglePassword('user_password', this)">
+      Show
+    </button>
+  </div>
+
+  <small class="password-hint">
+    At least 8 characters, including uppercase, lowercase, number and special character.
+  </small>
+</div>
+
+<div class="form-group">
+  <%= form.label :password_confirmation, "Confirm Password" %>
+
+  <div class="password-wrapper">
+    <%= form.password_field :password_confirmation,
+        placeholder: "Confirm your password",
+        required: true,
+        id: "user_password_confirmation" %>
+
+    <button type="button" class="toggle-password"
+            onclick="togglePassword('user_password_confirmation', this)">
+      Show
+    </button>
+  </div>
+</div>
+<script>
+  function togglePassword(fieldId, button) {
+    const passwordField = document.getElementById(fieldId);
+
+    if (passwordField.type === "password") {
+      passwordField.type = "text";
+      button.textContent = "Hide";
+    } else {
+      passwordField.type = "password";
+      button.textContent = "Show";
+    }
+  }
+</script>
+
+      <%= form.submit "Create My Account", class: "auth-submit" %>
+
+    <% end %>
+
+    <p class="auth-footer">
+      Already have an account?
+      <%= link_to "Log in", "#", class: "auth-link" %>
+    </p>
+
+    <%= link_to "← Back to Home", root_path, class: "back-home" %>
+
+  </div>
+</div>

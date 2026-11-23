@@ -1,0 +1,83 @@
+
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <div class="logo">Scribe<span>Pass</span></div>
+      <p>SUBMISSION RECORDS</p>
+    </div>
+
+    <div class="dashboard-user">
+      <span><%= current_user.full_name %></span>
+
+      <%= link_to "Dashboard", dashboard_path,
+          class: "dashboard-card-link" %>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <div class="dashboard-welcome">
+      <p class="eyebrow">ASSIGNMENT MANAGEMENT</p>
+      <h1><%= current_user.admin? ? "All Member Submissions" : "My Submissions" %></h1>
+      <p>Track submitted assignments and their review status.</p>
+    </div>
+
+    <% if @submissions.any? %>
+
+      <div class="dashboard-stats">
+
+        <% @submissions.each do |submission| %>
+
+          <div class="dashboard-card">
+
+            <h3><%= submission.writing_task.title %></h3>
+
+            <% if current_user.admin? %>
+              <p>
+                <strong>Submitted by:</strong>
+                <%= submission.user.full_name %>
+              </p>
+
+              <p>
+                <strong>Email address:</strong>
+                <%= submission.user.email %>
+              </p>
+            <% end %>
+
+            <p>
+              <strong>Submission date:</strong>
+              <%= submission.created_at.strftime("%d %B %Y, %I:%M %p") %>
+            </p>
+
+            <p>
+              <strong>Status:</strong>
+              <%= submission.status.capitalize %>
+            </p>
+
+            <%= link_to "View Submission",
+                submission_path(submission),
+                class: "dashboard-card-link" %>
+
+          </div>
+
+        <% end %>
+
+      </div>
+
+    <% else %>
+
+      <div class="dashboard-profile">
+        <h2>No submissions yet</h2>
+        <p>Submitted assignments will appear here.</p>
+      </div>
+
+    <% end %>
+
+    <%= link_to "← Back to Dashboard",
+        dashboard_path,
+        class: "dashboard-back" %>
+
+  </div>
+
+</div>
