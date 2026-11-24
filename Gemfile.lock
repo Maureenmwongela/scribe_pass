@@ -157,6 +157,7 @@ GEM
     nio4r (2.7.5)
     nokogiri (1.19.7-x64-mingw-ucrt)
       racc (~> 1.4)
+    pg (1.7.0-x64-mingw-ucrt)
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
@@ -271,6 +272,7 @@ DEPENDENCIES
   debug
   importmap-rails
   jbuilder
+  pg (~> 1.5)
   puma (>= 5.0)
   rails (~> 7.1.6)
   selenium-webdriver
