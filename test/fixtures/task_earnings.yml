@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  submission: one
+  user: one
+  amount: 9.99
+  currency: MyString
+  status: MyString
+  approved_at: 2026-11-28 20:30:09
+  paid_at: 2026-11-28 20:30:09
+  paid_via: MyString
+  payment_reference: MyString
+  payout_amount: 9.99
+  payout_currency: MyString
+
+two:
+  submission: two
+  user: two
+  amount: 9.99
+  currency: MyString
+  status: MyString
+  approved_at: 2026-11-28 20:30:09
+  paid_at: 2026-11-28 20:30:09
+  paid_via: MyString
+  payment_reference: MyString
+  payout_amount: 9.99
+  payout_currency: MyString

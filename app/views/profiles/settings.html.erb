@@ -1,0 +1,177 @@
+
+<turbo-frame id="workspace">
+
+  <div class="dashboard-page">
+
+    <div class="dashboard-content">
+
+      <div class="dashboard-welcome">
+        <p class="eyebrow">SCRIBEPASS ACCOUNT</p>
+        <h1>Settings</h1>
+        <p>Manage your account information and access options.</p>
+      </div>
+
+      <!-- ACCOUNT INFORMATION -->
+
+      <div class="profile-page-card">
+
+        <div class="profile-heading">
+
+          <div class="profile-avatar">
+            <%= @user.full_name.to_s.first&.upcase || "U" %>
+          </div>
+
+          <h1><%= @user.full_name %></h1>
+
+          <p>My ScribePass Account</p>
+
+        </div>
+
+        <h3>Account Information</h3>
+
+        <div class="profile-info">
+
+          <div class="profile-info-row">
+            <strong>Account Name</strong>
+            <span><%= @user.full_name %></span>
+          </div>
+
+          <div class="profile-info-row">
+            <strong>Username / Email</strong>
+            <span><%= @user.email %></span>
+          </div>
+
+          <div class="profile-info-row">
+            <strong>Account Type</strong>
+            <span>
+              <%= @user.admin? ? "Administrator" : "Writer" %>
+            </span>
+          </div>
+
+          <div class="profile-info-row">
+            <strong>Account Status</strong>
+
+            <span class="profile-status">
+
+              <% if @user.admin? %>
+                Administrator Account
+
+              <% elsif @user.registration_verified? %>
+                Verified Writer
+
+              <% elsif @user.registration_payment_submitted? %>
+                Payment Awaiting Verification
+
+              <% elsif @user.registration_status == "payment_rejected" %>
+                Payment Reference Rejected
+
+              <% else %>
+                Unverified Writer
+              <% end %>
+
+            </span>
+
+          </div>
+
+          <div class="profile-info-row">
+            <strong>Member Since</strong>
+            <span><%= @user.created_at.strftime("%d %B %Y") %></span>
+          </div>
+
+        </div>
+
+        <!-- ACCOUNT ACTIONS -->
+
+        <div class="settings-actions">
+
+          <%= link_to "Edit Account Information",
+              edit_profile_path,
+              class: "settings-edit-button",
+              data: { turbo_frame: "workspace" } %>
+
+          <% unless @user.admin? %>
+
+            <%= link_to "Manage Payment Details",
+                edit_payout_profile_path,
+                class: "settings-payment-button",
+                data: { turbo_frame: "workspace" } %>
+
+          <% end %>
+
+        </div>
+
+      </div>
+
+      <!-- ACCOUNT ACCESS -->
+
+      <div class="settings-access-card">
+
+        <h2>Account Access</h2>
+
+        <p>
+          Choose whether to sign out completely or switch
+          to another ScribePass account.
+        </p>
+
+        <div class="settings-access-actions">
+
+          <div class="settings-access-item">
+
+            <div>
+              <strong>Switch Account</strong>
+              <p>
+                Sign out of this account and log in using
+                another ScribePass account.
+              </p>
+            </div>
+
+            <%= button_to "Switch Account",
+                switch_account_path,
+                method: :delete,
+                class: "settings-switch-button",
+                form: {
+                  data: {
+                    turbo_frame: "_top",
+                    turbo_confirm: "Switch accounts? You will be signed out and taken to the login page."
+                  }
+                } %>
+
+          </div>
+
+          <div class="settings-access-item">
+
+            <div>
+              <strong>Log Out</strong>
+              <p>
+                End your current ScribePass session
+                and return to the home page.
+              </p>
+            </div>
+
+            <%= button_to "Log Out",
+                logout_path,
+                method: :delete,
+                class: "settings-logout-button",
+                form: {
+                  data: {
+                    turbo_frame: "_top",
+                    turbo_confirm: "Are you sure you want to log out?"
+                  }
+                } %>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <%= link_to "← Back to Dashboard",
+          dashboard_path,
+          class: "dashboard-back",
+          data: { turbo_frame: "workspace" } %>
+
+    </div>
+
+  </div>
+
+</turbo-frame>

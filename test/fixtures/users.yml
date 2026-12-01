@@ -1,9 +1,11 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  full_name: MyString
-  email: MyString
+  full_name: Test User One
+  email: one@example.com
+  password_digest: <%= BCrypt::Password.create("Password123!") %>
+  admin: false
 
 two:
-  full_name: MyString
-  email: MyString
+  full_name: Test User Two
+  email: two@example.com
+  password_digest: <%= BCrypt::Password.create("Password123!") %>
+  admin: false

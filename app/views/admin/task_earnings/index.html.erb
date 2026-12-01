@@ -1,0 +1,365 @@
+
+<turbo-frame id="workspace">
+
+  <div class="admin-payments-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="admin-payments-header">
+      <div>
+        <p class="eyebrow">SCRIBEPASS ADMINISTRATION</p>
+        <h1>Writer Payments Management</h1>
+        <p>Monitor writer earnings, approvals and payment records.</p>
+      </div>
+
+      <div class="admin-writer-count">
+        <span>Registered Writers</span>
+        <strong><%= @writers_count %></strong>
+      </div>
+    </div>
+
+    <!-- FINANCIAL SUMMARY -->
+
+    <h2 class="admin-payment-section-title">Financial Overview</h2>
+
+    <div class="admin-payment-summary">
+
+      <div class="admin-payment-card pending">
+        <span>Pending Review</span>
+        <h2><%= number_to_currency(@pending_total, unit: "$") %></h2>
+        <small><%= @pending_count %> assignment(s)</small>
+      </div>
+
+      <div class="admin-payment-card available">
+        <span>Available for Payment</span>
+        <h2><%= number_to_currency(@available_total, unit: "$") %></h2>
+        <small>Approved writer earnings</small>
+      </div>
+
+      <div class="admin-payment-card paid">
+        <span>Total Paid</span>
+        <h2><%= number_to_currency(@paid_total, unit: "$") %></h2>
+        <small><%= @paid_count %> paid assignment(s)</small>
+      </div>
+
+      <div class="admin-payment-card rejected">
+        <span>Rejected Earnings</span>
+        <h2><%= number_to_currency(@rejected_total, unit: "$") %></h2>
+        <small>Not payable</small>
+      </div>
+
+    </div>
+
+    <!-- PAYMENT RATE -->
+
+    <div class="admin-payment-rate">
+      <div>
+        <small>STANDARD WRITER REWARD</small>
+        <h2>$10.00 USD</h2>
+        <p>Per approved writing assignment.</p>
+      </div>
+      <div class="admin-payment-rate-icon">💰</div>
+    </div>
+
+    <!-- ALL WRITER EARNINGS -->
+
+    <div class="admin-earnings-section">
+
+      <h2>Writer Earnings Records</h2>
+
+      <p>
+        Review each assignment, writer details, payout method
+        and payment status.
+      </p>
+
+      <% if @earnings.any? %>
+
+        <div class="admin-earnings-table-wrapper">
+
+          <table class="admin-earnings-table">
+
+            <thead>
+              <tr>
+                <th>Writer</th>
+                <th>Assignment</th>
+                <th>Reward</th>
+                <th>Status</th>
+                <th>Payment Details</th>
+                <th>Withdrawal Request</th>
+                <th>Record Payment</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <% @earnings.each do |earning| %>
+
+                <% profile = earning.user.payout_profile %>
+
+                <tr>
+
+                  <td>
+                    <strong><%= earning.user.full_name %></strong>
+                    <small><%= earning.user.email %></small>
+                  </td>
+
+                  <td>
+                    <strong><%= earning.submission.writing_task.title %></strong>
+                    <small>
+                      Submitted:
+                      <%= earning.submission.submitted_at&.strftime("%d %b %Y") || earning.created_at.strftime("%d %b %Y") %>
+                    </small>
+                  </td>
+
+                  <td>
+                    <strong>
+                      <%= number_to_currency(earning.amount, unit: "$") %>
+                      <%= earning.currency %>
+                    </strong>
+                  </td>
+
+                  <td>
+                    <span class="admin-earning-status status-<%= earning.status %>">
+                      <%= earning.status.humanize %>
+                    </span>
+                  </td>
+
+                  <!-- WITHDRAWAL REQUEST MANAGEMENT -->
+
+                  <td class="admin-withdrawal-cell">
+                  
+                    <% if earning.withdrawal_status == "requested" %>
+                  
+                      <span class="admin-withdrawal-badge withdrawal-requested">
+                        Awaiting Approval
+                      </span>
+                  
+                      <div class="admin-withdrawal-actions">
+                  
+                        <%= button_to "Approve Withdrawal",
+                            approve_withdrawal_admin_task_earning_path(earning),
+                            method: :patch,
+                            class: "approve-withdrawal-button",
+                            form: {
+                              data: {
+                                turbo_confirm: "Approve this writer's withdrawal request?"
+                              }
+                            } %>
+                  
+                        <%= button_to "Reject Withdrawal",
+                            reject_withdrawal_admin_task_earning_path(earning),
+                            method: :patch,
+                            class: "reject-withdrawal-button",
+                            form: {
+                              data: {
+                                turbo_confirm: "Reject this withdrawal request? The writer will be allowed to request again."
+                              }
+                            } %>
+                  
+                      </div>
+                  
+                    <% elsif earning.withdrawal_status == "approved" %>
+                  
+                      <span class="admin-withdrawal-badge withdrawal-approved">
+                        Approved — Awaiting Payment
+                      </span>
+                  
+                    <% elsif earning.withdrawal_status == "rejected" %>
+                  
+                      <span class="admin-withdrawal-badge withdrawal-rejected">
+                        Request Rejected
+                      </span>
+                  
+                    <% elsif earning.withdrawal_status == "paid" %>
+                  
+                      <span class="admin-withdrawal-badge withdrawal-paid">
+                        Withdrawal Completed
+                      </span>
+                  
+                    <% else %>
+                  
+                      <span class="admin-withdrawal-badge withdrawal-not-requested">
+                        Not Requested
+                      </span>
+                  
+                    <% end %>
+                  
+                  </td>
+                  
+                  <td>
+
+                    <% if profile.present? %>
+
+                      <strong><%= profile.payment_method.titleize %></strong>
+
+                      <% if profile.mpesa? %>
+                        <small>Name: <%= profile.account_name %></small>
+                        <small>Phone: <%= profile.mpesa_phone %></small>
+
+                      <% elsif profile.bank? %>
+                        <small>Bank: <%= profile.bank_name %></small>
+                        <small>Account: <%= profile.bank_account_name %></small>
+                        <small>Number: <%= profile.bank_account_number %></small>
+                        <small>Branch: <%= profile.bank_branch.presence || "Not provided" %></small>
+
+                      <% elsif profile.paypal? %>
+                        <small>Email: <%= profile.paypal_email %></small>
+                      <% end %>
+
+                    <% else %>
+
+                      <span class="no-payout-details">
+                        Payment details not provided
+                      </span>
+
+                    <% end %>
+
+                    <% if earning.status == "paid" %>
+                      <small>
+                        Paid via: <%= earning.paid_via&.titleize || "Not recorded" %>
+                      </small>
+
+                      <small>
+                        Reference: <%= earning.payment_reference.presence || "Not provided" %>
+                      </small>
+
+                      <small>
+                        Paid on:
+                        <%= earning.paid_at&.strftime("%d %b %Y") || "Not recorded" %>
+                      </small>
+                    <% end %>
+
+                  </td>
+
+                  <!-- RECORD PAYMENT -->
+
+                  <td>
+
+                  <% if earning.status == "available" &&
+                  earning.withdrawal_status == "approved" &&
+                  profile.present? %>
+
+                      <details class="record-payment-details">
+
+                        <summary>Record Payment</summary>
+
+                        <%= form_with model: earning,
+                            url: mark_paid_admin_task_earning_path(earning),
+                            method: :patch,
+                            local: true do |form| %>
+
+                          <div class="form-group">
+                            <%= form.label :payout_amount, "Actual Amount Paid" %>
+
+                            <%= form.number_field :payout_amount,
+                                min: 0.01,
+                                step: 0.01,
+                                required: true,
+                                placeholder: "Enter amount transferred" %>
+                          </div>
+
+                          <div class="form-group">
+                            <%= form.label :payout_currency, "Payment Currency" %>
+
+                            <%= form.select :payout_currency,
+                                [["Kenyan Shilling (KES)", "KES"],
+                                 ["US Dollar (USD)", "USD"]],
+                                { required: true } %>
+                          </div>
+
+                          <div class="form-group">
+                            <%= form.label :paid_via, "Payment Method" %>
+
+                            <%= form.select :paid_via,
+                                [[profile.payment_method.titleize,
+                                  profile.payment_method]],
+                                { required: true } %>
+                          </div>
+
+                          <div class="form-group">
+                            <%= form.label :payment_reference, "Transaction Reference" %>
+
+                            <%= form.text_field :payment_reference,
+                                required: true,
+                                placeholder: "Enter actual transaction code" %>
+                          </div>
+
+                          <%= form.submit "Confirm Payment",
+                              class: "admin-confirm-payment-button",
+                              data: {
+                                turbo_confirm: "Confirm that you have already transferred this payment and wish to record it as paid?"
+                              } %>
+
+                        <% end %>
+
+                      </details>
+
+                    <% elsif earning.status == "paid" %>
+
+                      <span class="admin-payment-completed">
+                        Payment Recorded
+                      </span>
+
+                      <% elsif earning.status == "available" %>
+
+                      <span class="no-payout-details">
+                        Awaiting withdrawal approval.
+                      </span>
+
+
+                      <span class="no-payout-details">
+                        Writer must add payment details first.
+                      </span>
+
+                    <% else %>
+
+                      <span style="color:#94a3b8;">Not payable yet</span>
+
+                    <% end %>
+
+                  </td>
+
+
+                </tr>
+
+              <% end %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      <% else %>
+
+        <div class="admin-earnings-empty">
+
+          <div style="font-size:38px;">📊</div>
+
+          <h3>No Writer Earnings Yet</h3>
+
+          <p>
+            When writers submit their assignments, their $10
+            pending earnings will automatically appear here.
+          </p>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+    <!-- ADMINISTRATOR NOTICE -->
+
+    <div class="admin-payment-notice">
+      <strong>Payment administration</strong>
+      <p>
+        Only approved assignments become available for payment.
+        Record a payment as completed only after the actual transfer
+        has been successfully made to the writer.
+      </p>
+    </div>
+
+  </div>
+
+</turbo-frame>

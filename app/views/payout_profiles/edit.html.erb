@@ -1,0 +1,206 @@
+
+<turbo-frame id="workspace">
+
+  <div class="dashboard-page">
+    <div class="dashboard-content">
+
+      <div class="dashboard-welcome">
+        <p class="eyebrow">YOUR PAYMENT SETTINGS</p>
+        <h1>Payment Details</h1>
+        <p>
+          Add your preferred payment method so ScribePass can
+          process your approved earnings.
+        </p>
+      </div>
+
+      <div class="dashboard-profile">
+
+        <h2>My Payout Information</h2>
+
+        <p>
+          Select your preferred payment method and provide the
+          correct account details.
+        </p>
+
+        <% if @payout_profile.errors.any? %>
+          <div class="form-errors">
+            <h3>Please correct the following:</h3>
+            <ul>
+              <% @payout_profile.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= form_with model: @payout_profile,
+            url: payout_profile_path,
+            method: :patch,
+            id: "payout-profile-form" do |form| %>
+
+          <!-- PAYMENT METHOD -->
+
+          <div class="form-group">
+            <%= form.label :payment_method, "Preferred Payment Method" %>
+
+            <%= form.select :payment_method,
+                [
+                  ["Select Payment Method", ""],
+                  ["M-Pesa", "mpesa"],
+                  ["Bank Transfer", "bank"],
+                  ["PayPal", "paypal"]
+                ],
+                {},
+                { required: true, id: "payout-payment-method" } %>
+          </div>
+
+          <!-- M-PESA DETAILS -->
+
+          <div id="mpesa-fields" class="payout-method-fields">
+
+            <h3>M-Pesa Details</h3>
+
+            <div class="form-group">
+              <%= form.label :account_name, "Registered Account Name" %>
+              <%= form.text_field :account_name,
+                  placeholder: "Enter your M-Pesa account name" %>
+            </div>
+
+            <div class="form-group">
+              <%= form.label :mpesa_phone, "M-Pesa Phone Number" %>
+              <%= form.telephone_field :mpesa_phone,
+                  placeholder: "e.g. 0712345678" %>
+            </div>
+
+          </div>
+
+          <!-- BANK DETAILS -->
+
+          <div id="bank-fields" class="payout-method-fields">
+
+            <h3>Bank Transfer Details</h3>
+
+            <div class="form-group">
+              <%= form.label :bank_name, "Bank Name" %>
+              <%= form.text_field :bank_name,
+                  placeholder: "Enter your bank name" %>
+            </div>
+
+            <div class="form-group">
+              <%= form.label :bank_account_name, "Account Holder Name" %>
+              <%= form.text_field :bank_account_name,
+                  placeholder: "Enter account holder name" %>
+            </div>
+
+            <div class="form-group">
+              <%= form.label :bank_account_number, "Account Number" %>
+              <%= form.text_field :bank_account_number,
+                  placeholder: "Enter your account number" %>
+            </div>
+
+            <div class="form-group">
+              <%= form.label :bank_branch, "Bank Branch (Optional)" %>
+              <%= form.text_field :bank_branch,
+                  placeholder: "Enter bank branch" %>
+            </div>
+
+          </div>
+
+          <!-- PAYPAL DETAILS -->
+
+          <div id="paypal-fields" class="payout-method-fields">
+
+            <h3>PayPal Details</h3>
+
+            <div class="form-group">
+              <%= form.label :paypal_email, "PayPal Account Email" %>
+              <%= form.email_field :paypal_email,
+                  placeholder: "Enter your PayPal email address" %>
+            </div>
+
+          </div>
+
+          <button type="submit" class="payout-save-button">
+            Save Payment Details
+          </button>
+
+        <% end %>
+
+        <%= link_to "Back to Payments",
+            payments_path,
+            class: "dashboard-back" %>
+
+      </div>
+
+      <div class="payout-security-note">
+        <strong>Keep your account safe.</strong>
+        <p>
+          Only provide the payment information requested above.
+          Never enter your M-Pesa PIN, bank password or PayPal password.
+        </p>
+        <p>
+          Your payout details should be accurate and belong to you.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SHOW FIELDS ACCORDING TO SELECTED PAYMENT METHOD -->
+
+  <script>
+    (function () {
+
+      function initializePayoutForm() {
+
+        const form = document.getElementById("payout-profile-form");
+
+        if (!form || form.dataset.initialized === "true") return;
+
+        form.dataset.initialized = "true";
+
+        const methodSelect = document.getElementById("payout-payment-method");
+
+        const sections = {
+          mpesa: document.getElementById("mpesa-fields"),
+          bank: document.getElementById("bank-fields"),
+          paypal: document.getElementById("paypal-fields")
+        };
+
+        function updatePaymentFields() {
+
+          const selectedMethod = methodSelect.value;
+
+          Object.keys(sections).forEach(function (method) {
+
+            const section = sections[method];
+
+            if (!section) return;
+
+            const isVisible = selectedMethod === method;
+
+            section.style.display = isVisible ? "block" : "none";
+
+            section.querySelectorAll("input").forEach(function (input) {
+              input.required = isVisible;
+            });
+
+          });
+
+        }
+
+        methodSelect.addEventListener("change", updatePaymentFields);
+
+        updatePaymentFields();
+
+      }
+
+      document.addEventListener("turbo:load", initializePayoutForm);
+      document.addEventListener("turbo:frame-load", initializePayoutForm);
+
+      initializePayoutForm();
+
+    })();
+  </script>
+
+</turbo-frame>

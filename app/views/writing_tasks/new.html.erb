@@ -1,66 +1,325 @@
-<div class="auth-page">
 
-  <div class="auth-card">
+<turbo-frame id="workspace">
 
-    <div class="logo">Scribe<span>Pass</span></div>
+  <div class="auth-page">
+    <div class="auth-card">
 
-    <h1>Create a Writing Task</h1>
+      <div class="logo">Scribe<span>Pass</span></div>
 
-    <p class="auth-subtitle">
-      Add a new assignment for your members.
-    </p>
+      <h1>Create a Writing Task</h1>
 
-    <% if @writing_task.errors.any? %>
-      <div class="form-errors">
-        <h3>Please correct these errors:</h3>
-        <ul>
-          <% @writing_task.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+      <p class="auth-subtitle">
+        Add a reading article and summarisation assignment for your members.
+      </p>
+
+      <% if @writing_task.errors.any? %>
+        <div class="form-errors">
+          <h3>Please correct these errors:</h3>
+          <ul>
+            <% @writing_task.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%= form_with model: @writing_task do |form| %>
+
+        <!-- TASK DETAILS -->
+
+        <div class="form-group">
+          <%= form.label :title, "Task Title" %>
+          <%= form.text_field :title,
+              placeholder: "Enter task title" %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :description, "Task Description" %>
+          <%= form.text_area :description,
+              placeholder: "Briefly describe this assignment",
+              rows: 4 %>
+        </div>
+
+        <!-- MAIN READING ARTICLE -->
+
+        <div class="form-group">
+          <%= form.label :article_title, "Main Article Title" %>
+          <%= form.text_field :article_title,
+              placeholder: "Enter the main article title" %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :article_url, "Main Article Reading Link" %>
+          <%= form.url_field :article_url,
+              placeholder: "https://example.com/article" %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :category, "Main Article Category" %>
+          <%= form.select :category,
+              [
+                ["Technology", "Technology"],
+                ["Education", "Education"],
+                ["Leadership", "Leadership"],
+                ["Business and Finance", "Business and Finance"],
+                ["Environment", "Environment"],
+                ["Health", "Health"],
+                ["Communication", "Communication"],
+                ["General Knowledge", "General Knowledge"]
+              ],
+              { include_blank: "Select a category" } %>
+        </div>
+
+        <!-- ASSIGNMENT INSTRUCTIONS -->
+
+        <div class="form-group">
+          <%= form.label :instructions, "Assignment Instructions" %>
+          <%= form.text_area :instructions,
+              placeholder: "Explain what members should read and summarise",
+              rows: 6 %>
+        </div>
+
+        <!-- ADDITIONAL READING ARTICLES -->
+
+        <div class="additional-articles-section">
+
+          <h2>Explore More Articles</h2>
+
+          <p>
+            Add recommended articles that members can explore
+            to improve their reading and summarisation skills.
+          </p>
+
+          <div id="reading-articles-fields">
+
+            <%= form.fields_for :reading_articles do |article_form| %>
+
+              <div class="reading-article-fields">
+
+                <h3>Recommended Article</h3>
+
+                <div class="form-group">
+                  <%= article_form.label :title, "Article Title" %>
+                  <%= article_form.text_field :title,
+                      placeholder: "Enter article title" %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :url, "Article Link" %>
+                  <%= article_form.url_field :url,
+                      placeholder: "https://example.com/article" %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :category, "Article Category" %>
+                  <%= article_form.select :category,
+                      [
+                        ["Technology", "Technology"],
+                        ["Education", "Education"],
+                        ["Leadership", "Leadership"],
+                        ["Business and Finance", "Business and Finance"],
+                        ["Environment", "Environment"],
+                        ["Health", "Health"],
+                        ["Communication", "Communication"],
+                        ["General Knowledge", "General Knowledge"]
+                      ],
+                      { include_blank: "Select a category" } %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :description, "Short Description" %>
+                  <%= article_form.text_area :description,
+                      rows: 3,
+                      placeholder: "Briefly describe this article" %>
+                </div>
+
+                <button type="button" class="remove-reading-article">
+                  Remove Article
+                </button>
+
+              </div>
+
+            <% end %>
+
+          </div>
+
+          <!-- TEMPLATE FOR ADDITIONAL ARTICLES -->
+
+          <template id="reading-article-template">
+
+            <%= form.fields_for :reading_articles,
+                ReadingArticle.new,
+                child_index: "NEW_RECORD" do |article_form| %>
+
+              <div class="reading-article-fields">
+
+                <h3>Recommended Article</h3>
+
+                <div class="form-group">
+                  <%= article_form.label :title, "Article Title" %>
+                  <%= article_form.text_field :title,
+                      placeholder: "Enter article title" %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :url, "Article Link" %>
+                  <%= article_form.url_field :url,
+                      placeholder: "https://example.com/article" %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :category, "Article Category" %>
+                  <%= article_form.select :category,
+                      [
+                        ["Technology", "Technology"],
+                        ["Education", "Education"],
+                        ["Leadership", "Leadership"],
+                        ["Business and Finance", "Business and Finance"],
+                        ["Environment", "Environment"],
+                        ["Health", "Health"],
+                        ["Communication", "Communication"],
+                        ["General Knowledge", "General Knowledge"]
+                      ],
+                      { include_blank: "Select a category" } %>
+                </div>
+
+                <div class="form-group">
+                  <%= article_form.label :description, "Short Description" %>
+                  <%= article_form.text_area :description,
+                      rows: 3,
+                      placeholder: "Briefly describe this article" %>
+                </div>
+
+                <button type="button" class="remove-reading-article">
+                  Remove Article
+                </button>
+
+              </div>
+
+            <% end %>
+
+          </template>
+
+          <button type="button"
+                  id="add-reading-article"
+                  class="article-add-button">
+            + Add Another Article
+          </button>
+
+        </div>
+
+        <!-- SUMMARY WORD LIMIT -->
+
+        <div class="form-group">
+          <%= form.label :max_words, "Maximum Summary Words" %>
+
+          <%= form.number_field :max_words,
+              min: 1,
+              max: 500,
+              placeholder: 500 %>
+
+          <small>Your summary must not exceed 500 words.</small>
+        </div>
+
+        <!-- WRITING TIME LIMIT -->
+
+        <div class="form-group">
+          <%= form.label :time_limit_minutes, "Writing Time Limit (Minutes)" %>
+
+          <%= form.number_field :time_limit_minutes,
+              min: 1,
+              max: 300,
+              required: true %>
+
+          <small>
+            Set how long members have to complete this assignment.
+          </small>
+        </div>
+
+        <!-- PUBLICATION STATUS -->
+
+        <div class="form-group">
+          <%= form.label :status, "Publication Status" %>
+
+          <%= form.select :status,
+              [
+                ["Save as Draft", "draft"],
+                ["Publish Now", "published"]
+              ] %>
+        </div>
+
+        <%= form.submit "Create Writing Task",
+            class: "auth-submit" %>
+
+      <% end %>
+
+      <div class="auth-footer">
+        <%= link_to "Back to Writing Tasks",
+            writing_tasks_path,
+            class: "auth-link" %>
       </div>
-    <% end %>
 
-    <%= form_with model: @writing_task do |form| %>
-
-      <div class="form-group">
-        <%= form.label :title, "Task Title" %>
-        <%= form.text_field :title, placeholder: "Enter task title" %>
-      </div>
-
-      <div class="form-group">
-        <%= form.label :description, "Task Description" %>
-        <%= form.text_area :description,
-            placeholder: "Briefly describe this assignment",
-            rows: 4 %>
-      </div>
-
-      <div class="form-group">
-        <%= form.label :instructions, "Assignment Instructions" %>
-        <%= form.text_area :instructions,
-            placeholder: "Explain what members should do",
-            rows: 8 %>
-      </div>
-
-      <div class="form-group">
-        <%= form.label :status, "Publication Status" %>
-        <%= form.select :status,
-            [["Save as Draft", "draft"],
-             ["Publish Now", "published"]],
-            { selected: "draft" } %>
-      </div>
-
-      <%= form.submit "Save Writing Task",
-          class: "auth-submit" %>
-
-    <% end %>
-
-    <div class="auth-footer">
-      <%= link_to "← Back to Writing Tasks",
-          writing_tasks_path,
-          class: "auth-link" %>
     </div>
-
   </div>
 
-</div>
+  <script>
+  (function () {
+  
+    function initializeReadingArticles() {
+      const container = document.getElementById("reading-articles-fields");
+      const template = document.getElementById("reading-article-template");
+      const addButton = document.getElementById("add-reading-article");
+  
+      if (!container || !template || !addButton) return;
+  
+      if (container.dataset.initialized === "true") return;
+  
+      container.dataset.initialized = "true";
+  
+      // Add another recommended article
+      addButton.addEventListener("click", function () {
+  
+        const uniqueIndex =
+          "new_" + Date.now() + "_" +
+          Math.random().toString(36).substring(2, 8);
+  
+        const articleHTML = template.innerHTML.replaceAll(
+          "NEW_RECORD",
+          uniqueIndex
+        );
+  
+        container.insertAdjacentHTML("beforeend", articleHTML);
+  
+      });
+  
+      // Remove an article
+      container.addEventListener("click", function (event) {
+  
+        const removeButton = event.target.closest(
+          ".remove-reading-article"
+        );
+  
+        if (!removeButton) return;
+  
+        const articleCard = removeButton.closest(
+          ".reading-article-fields"
+        );
+  
+        if (articleCard) {
+          articleCard.remove();
+        }
+  
+      });
+  
+    }
+  
+    document.addEventListener("turbo:load", initializeReadingArticles);
+    document.addEventListener("turbo:frame-load", initializeReadingArticles);
+  
+    initializeReadingArticles();
+  
+  })();
+  </script>
+  </turbo-frame>
+  
+</turbo-frame>

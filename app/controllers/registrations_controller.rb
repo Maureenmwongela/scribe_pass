@@ -10,7 +10,11 @@ class RegistrationsController < ApplicationController
 
     if @user.save
       session[:user_id] = @user.id
-      redirect_to dashboard_path, notice: "Welcome to ScribePass! Your account has been created."
+    
+      RegistrationMailer.welcome(@user).deliver_later
+    
+      redirect_to dashboard_path,
+                  notice: "Welcome to ScribePass! Your account has been created. A welcome email has been sent to your inbox."
     else
       render :new, status: :unprocessable_entity
     end

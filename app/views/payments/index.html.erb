@@ -1,0 +1,316 @@
+
+<turbo-frame id="workspace">
+
+  <div class="payments-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="payments-header">
+      <div>
+        <p class="eyebrow">YOUR FINANCIAL WORKSPACE</p>
+        <h1>My Payments</h1>
+        <p>Track your writing earnings and manage your payout details.</p>
+      </div>
+
+      <%= link_to "Manage Payment Details",
+          edit_payout_profile_path,
+          class: "payment-settings-button" %>
+    </div>
+
+    <!-- TASK RATE -->
+
+    <div class="payment-rate-banner">
+      <div>
+        <small>SCRIBEPASS WRITER REWARD</small>
+        <h2>$10.00 USD</h2>
+        <p>For every approved writing assignment.</p>
+      </div>
+      <div class="payment-rate-icon">💰</div>
+    </div>
+
+    <!-- EARNINGS SUMMARY -->
+
+    <h2 class="payments-section-title">Earnings Overview</h2>
+
+    <div class="payment-summary-grid">
+
+      <div class="payment-summary-card pending-card">
+        <span class="payment-summary-icon">⏳</span>
+        <p>Pending Review</p>
+        <h2><%= number_to_currency(@pending_total || 0, unit: "$") %></h2>
+        <small><%= @pending_count %> task(s) awaiting review</small>
+      </div>
+
+      <div class="payment-summary-card available-card">
+        <span class="payment-summary-icon">💵</span>
+        <p>Available Earnings</p>
+        <h2><%= number_to_currency(@available_total || 0, unit: "$") %></h2>
+        <small><%= @available_count %> approved task(s)</small>
+      </div>
+
+      <div class="payment-summary-card paid-card">
+        <span class="payment-summary-icon">✓</span>
+        <p>Total Paid</p>
+        <h2><%= number_to_currency(@paid_total || 0, unit: "$") %></h2>
+        <small><%= @paid_count %> paid task(s)</small>
+      </div>
+
+    </div>
+
+    <!-- PAYMENT METHOD -->
+
+    <div class="payment-method-panel">
+
+      <div>
+        <h2>My Payment Method</h2>
+        <p>Choose where you would like to receive your approved earnings.</p>
+      </div>
+
+      <% if @payout_profile.present? %>
+
+        <div class="saved-payment-method">
+
+          <span class="payment-method-badge">
+            <%= @payout_profile.payment_method.titleize %>
+          </span>
+
+          <% if @payout_profile.mpesa? %>
+            <p>
+              <strong>Account:</strong>
+              <%= @payout_profile.account_name %>
+            </p>
+            <p>
+              <strong>Phone:</strong>
+              <%= @payout_profile.mpesa_phone %>
+            </p>
+
+          <% elsif @payout_profile.bank? %>
+            <p>
+              <strong>Bank:</strong>
+              <%= @payout_profile.bank_name %>
+            </p>
+            <p>
+              <strong>Account name:</strong>
+              <%= @payout_profile.bank_account_name %>
+            </p>
+
+          <% elsif @payout_profile.paypal? %>
+            <p>
+              <strong>PayPal email:</strong>
+              <%= @payout_profile.paypal_email %>
+            </p>
+          <% end %>
+
+          <%= link_to "Update Payment Details",
+              edit_payout_profile_path,
+              class: "payment-text-link" %>
+
+        </div>
+
+      <% else %>
+
+        <div class="no-payment-method">
+          <p>You have not added your payment details yet.</p>
+
+          <%= link_to "Add Payment Details",
+              edit_payout_profile_path,
+              class: "payment-text-link" %>
+        </div>
+
+      <% end %>
+
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+
+    <div class="payment-history-section">
+
+      <h2>My Task Earnings</h2>
+
+      <p class="payment-history-intro">
+        Each successfully submitted assignment is recorded separately.
+      </p>
+
+      <% if @earnings.any? %>
+
+        <div class="payment-table-wrapper">
+
+          <table class="payment-table">
+
+            <thead>
+              <tr>
+                <th>Assignment</th>
+                <th>Submission Date</th>
+                <th>Task Reward</th>
+                <th>Status</th>
+                <th>Withdrawal</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <% @earnings.each do |earning| %>
+
+                <tr>
+
+                  <td>
+                    <strong>
+                      <%= earning.submission.writing_task.title %>
+                    </strong>
+                  </td>
+
+                  <td>
+                    <%= earning.created_at.strftime("%d %b %Y") %>
+                  </td>
+
+                  <td>
+                    <strong>
+                      <%= number_to_currency(earning.amount, unit: "$") %>
+                    </strong>
+                  </td>
+
+                  <td>
+                    <span class="earning-status status-<%= earning.status %>">
+                      <%= earning.status.humanize %>
+                    </span>
+
+                    <% if earning.status == "paid" && earning.paid_via.present? %>
+                      <small class="payment-transaction-info">
+                        Paid via <%= earning.paid_via.titleize %>
+                      </small>
+                    <% end %>
+                  </td>
+
+
+                  <td class="withdrawal-action-cell">
+
+                  <% if current_user.admin? %>
+                
+                    <span>Administrator account</span>
+                
+                  <% elsif current_user.registration_payment_submitted? %>
+                
+                    <span class="withdrawal-pending">
+                      Registration payment awaiting verification
+                    </span>
+                
+                  <% elsif !current_user.registration_verified? %>
+                
+                    <span class="withdrawal-locked">
+                      KES 500 verification required
+                    </span>
+                
+                    <% if earning.status == "available" %>
+                
+                      <%= button_to "Prompt Me to Pay",
+                          registration_payment_prompt_path,
+                          method: :post,
+                          params: { reason: "withdrawal" },
+                          class: "request-withdrawal-button" %>
+                
+                    <% end %>
+                
+                    <%= link_to "View Verification Details",
+                        new_registration_payment_path,
+                        class: "payment-text-link" %>
+                
+                  <% elsif earning.status == "paid" %>
+                
+                    <span class="withdrawal-paid">
+                      Paid
+                    </span>
+                
+                  <% elsif earning.withdrawal_status == "requested" %>
+                
+                    <span class="withdrawal-pending">
+                      Awaiting Administrator Approval
+                    </span>
+                
+                  <% elsif earning.withdrawal_status == "approved" %>
+                
+                    <span class="withdrawal-approved">
+                      Approved — Awaiting Payment
+                    </span>
+                
+                  <% elsif earning.status == "available" %>
+                
+                    <% if @payout_profile.present? %>
+                
+                      <%= button_to "Request Withdrawal",
+                          request_withdrawal_payment_path(earning),
+                          method: :post,
+                          class: "request-withdrawal-button",
+                          form: {
+                            data: {
+                              turbo_confirm: "Request withdrawal of this $10.00 USD earning?"
+                            }
+                          } %>
+                
+                    <% else %>
+                
+                      <%= link_to "Add Payment Details",
+                          edit_payout_profile_path,
+                          class: "payment-text-link" %>
+                
+                    <% end %>
+                
+                  <% elsif earning.withdrawal_status == "rejected" %>
+                
+                    <span class="withdrawal-rejected">
+                      Withdrawal Rejected
+                    </span>
+                
+                  <% else %>
+                
+                    <span>Not available</span>
+                
+                  <% end %>
+                
+                </td>
+                
+
+
+                </tr>
+
+              <% end %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      <% else %>
+
+        <div class="empty-payment-history">
+          <div class="empty-payment-icon">📊</div>
+          <h3>No earnings recorded yet</h3>
+          <p>
+            Complete and submit your writing assignments to start
+            building your ScribePass earnings history.
+          </p>
+
+          <%= link_to "Explore Writing Tasks",
+              writing_tasks_path,
+              class: "payment-settings-button" %>
+        </div>
+
+      <% end %>
+
+    </div>
+
+    <!-- PAYMENT INFORMATION NOTE -->
+
+    <div class="payment-information-note">
+      <strong>Payment information</strong>
+      <p>
+        Submitted assignments earn $10 USD pending review.
+        Approved earnings become available for payment.
+        Payments are recorded only after an actual transfer has
+        been completed by the ScribePass administrator.
+      </p>
+    </div>
+
+  </div>
+
+</turbo-frame>

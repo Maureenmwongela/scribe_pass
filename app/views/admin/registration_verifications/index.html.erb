@@ -1,0 +1,233 @@
+
+<turbo-frame id="workspace">
+
+  <div class="admin-verification-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="admin-verification-header">
+      <div>
+        <p class="eyebrow">SCRIBEPASS ADMINISTRATION</p>
+        <h1>Writer Account Verification</h1>
+        <p>Review registration payments and activate writer accounts.</p>
+      </div>
+    </div>
+
+    <!-- VERIFICATION SUMMARY -->
+
+    <div class="verification-summary-grid">
+
+      <div class="verification-summary-card">
+        <span>Awaiting Verification</span>
+        <h2><%= @pending_count %></h2>
+      </div>
+
+      <div class="verification-summary-card">
+        <span>Verified Writers</span>
+        <h2><%= @verified_count %></h2>
+      </div>
+
+      <div class="verification-summary-card">
+        <span>Rejected Payments</span>
+        <h2><%= @rejected_count %></h2>
+      </div>
+
+    </div>
+
+    <!-- WRITER VERIFICATION RECORDS -->
+
+    <div class="verification-records-section">
+
+      <h2>Registration Payment Records</h2>
+
+      <p>
+        Check each transaction against the actual payment received
+        before activating the writer's account.
+      </p>
+
+      <% if @writers.any? %>
+
+        <div class="verification-table-wrapper">
+
+          <table class="verification-table">
+
+            <thead>
+              <tr>
+                <th>Writer</th>
+                <th>Payment Reference</th>
+                <th>Submitted On</th>
+                <th>Account Status</th>
+                <th>Administrator Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <% @writers.each do |writer| %>
+
+                <tr>
+
+                  <!-- WRITER INFORMATION -->
+
+                  <td>
+                    <strong><%= writer.full_name %></strong>
+                    <small><%= writer.email %></small>
+                  </td>
+
+                  <!-- TRANSACTION REFERENCE -->
+
+                  <td>
+                    <% if writer.registration_payment_reference.present? %>
+                      <strong>
+                        <%= writer.registration_payment_reference %>
+                      </strong>
+                    <% else %>
+                      <span>Not provided</span>
+                    <% end %>
+                  </td>
+
+                  <!-- SUBMISSION DATE -->
+
+                  <td>
+                    <% if writer.registration_payment_submitted_at.present? %>
+                      <%= writer.registration_payment_submitted_at.strftime("%d %b %Y, %I:%M %p") %>
+                    <% else %>
+                      Not available
+                    <% end %>
+                  </td>
+
+                  <!-- ACCOUNT STATUS -->
+
+                  <td>
+
+                    <% if writer.registration_status == "payment_submitted" %>
+
+                      <span class="verification-status status-awaiting">
+                        Awaiting Verification
+                      </span>
+
+                    <% elsif writer.registration_status == "verified" %>
+
+                      <span class="verification-status status-verified">
+                        Verified
+                      </span>
+
+                      <% if writer.registration_verified_at.present? %>
+                        <small>
+                          Verified:
+                          <%= writer.registration_verified_at.strftime("%d %b %Y") %>
+                        </small>
+                      <% end %>
+
+                    <% elsif writer.registration_status == "payment_rejected" %>
+
+                      <span class="verification-status status-rejected">
+                        Payment Rejected
+                      </span>
+
+                    <% else %>
+
+                      <span>
+                        <%= writer.registration_status.humanize %>
+                      </span>
+
+                    <% end %>
+
+                  </td>
+
+                  <!-- ADMINISTRATOR ACTIONS -->
+
+                  <td>
+
+                    <% if writer.registration_status == "payment_submitted" %>
+
+                      <div class="verification-actions">
+
+                        <%= button_to "Verify Payment",
+                            verify_admin_registration_verification_path(writer),
+                            method: :patch,
+                            class: "verify-account-button",
+                            form: {
+                              data: {
+                                turbo_confirm: "Have you independently confirmed receipt of this registration payment? Verify this writer's account?"
+                              }
+                            } %>
+
+                        <%= button_to "Reject Payment",
+                            reject_admin_registration_verification_path(writer),
+                            method: :patch,
+                            class: "reject-account-button",
+                            form: {
+                              data: {
+                                turbo_confirm: "Are you sure you want to reject this payment reference?"
+                              }
+                            } %>
+
+                      </div>
+
+                    <% elsif writer.registration_status == "verified" %>
+
+                      <span class="verification-completed">
+                        Account Activated
+                      </span>
+
+                    <% elsif writer.registration_status == "payment_rejected" %>
+
+                      <span class="verification-retry">
+                        Awaiting New Reference
+                      </span>
+
+                    <% else %>
+
+                      <span>Not submitted</span>
+
+                    <% end %>
+
+                  </td>
+
+                </tr>
+
+              <% end %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      <% else %>
+
+        <div class="verification-empty">
+
+          <div style="font-size:38px;">✓</div>
+
+          <h3>No Registration Payments Yet</h3>
+
+          <p>
+            Writers who submit registration payment references
+            will appear here for administrator verification.
+          </p>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+    <!-- ADMINISTRATOR REMINDER -->
+
+    <div class="verification-admin-note">
+
+      <strong>Administrator reminder</strong>
+
+      <p>
+        Only verify a writer after independently confirming that
+        the registration payment has actually been received.
+        Submitting a transaction reference alone does not prove payment.
+      </p>
+
+    </div>
+
+  </div>
+
+</turbo-frame>

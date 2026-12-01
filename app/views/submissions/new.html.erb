@@ -1,20 +1,8 @@
-<div class="dashboard-page">
+<turbo-frame id="workspace">
 
-  <div class="dashboard-header">
-    <div>
-      <div class="logo">Scribe<span>Pass</span></div>
-      <p>SUBMIT YOUR WORK</p>
-    </div>
+  <div class="dashboard-page">
 
-    <div class="dashboard-user">
-      <span><%= current_user.full_name %></span>
-
-      <%= link_to "Dashboard", dashboard_path,
-          class: "dashboard-card-link" %>
-    </div>
-  </div>
-
-  <div class="dashboard-content">
+    <div class="dashboard-content">
 
     <div class="dashboard-welcome">
       <p class="eyebrow">YOUR WRITING JOURNEY</p>
@@ -23,35 +11,105 @@
     </div>
 
     <div class="dashboard-profile">
+    <div class="writing-timer-panel">
+
+  <div>
+    <p class="eyebrow">TIME REMAINING</p>
+
+    <h2 id="countdown"
+        data-deadline="<%= @submission.deadline_at&.iso8601 %>">
+      Loading timer...
+    </h2>
+
+    <p id="timer-warning"
+       style="display: none; color: #dc2626; font-weight: bold;">
+      Warning! Only 5 minutes remaining.
+    </p>
+  </div>
+
+  <p id="save-status">Draft not saved yet</p>
+
+</div>
+
+      <% if @writing_task.article_title.present? %>
+        <div class="article-section">
+          <p class="eyebrow">READING MATERIAL</p>
+
+          <h2><%= @writing_task.article_title %></h2>
+
+          <% if @writing_task.category.present? %>
+            <p><strong>Category:</strong> <%= @writing_task.category %></p>
+          <% end %>
+
+          <% if @writing_task.article_url.present? %>
+            <%= link_to "Read the Original Article ↗",
+                @writing_task.article_url,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "dashboard-card-link" %>
+          <% end %>
+        </div>
+
+        <hr>
+      <% end %>
 
       <h2>Assignment Instructions</h2>
 
       <p><%= simple_format(@writing_task.instructions) %></p>
-
+      
       <hr>
 
-      <h2>Write Your Submission</h2>
+      <h2>Write Your Summary</h2>
 
-      <%= form_with model: [@writing_task, @submission] do |form| %>
+      <p>
+        Summarise the article using your own words.
+        Preserve its main message and important supporting ideas.
+      </p>
 
+      <% word_limit = @writing_task.max_words || 500 %>
+
+      <%= form_with url: finalize_writing_task_submission_path(@writing_task, @submission),
+      method: :patch,
+      scope: :submission,
+      id: "summary-form",
+      data: {
+        turbo: false,
+        autosave_url: autosave_writing_task_submission_path(@writing_task, @submission)
+      } do |form| %>
         <% if @submission.errors.any? %>
-          <div class="form-errors">
-            <% @submission.errors.full_messages.each do |message| %>
-              <p><%= message %></p>
-            <% end %>
-          </div>
-        <% end %>
+        <div class="form-errors">
+          <% @submission.errors.full_messages.each do |message| %>
+            <p><%= message %></p>
+          <% end %>
+        </div>
+      <% end %>
 
         <div class="form-group">
-          <%= form.label :content, "Your completed assignment" %>
+
+          <%= form.label :content, "Your Summary" %>
 
           <%= form.text_area :content,
               rows: 15,
-              placeholder: "Write your assignment here...",
-              required: true %>
+              placeholder: "Write your summary here...",
+              required: true,
+              id: "summary-content" %>
+
+          <div class="word-counter">
+            <span id="word-count">0</span>
+            /
+            <%= word_limit %> words
+          </div>
+
+          <p id="word-warning" style="display: none; color: #dc2626;">
+            You have exceeded the maximum word limit.
+            Please shorten your summary.
+          </p>
+
         </div>
 
-        <%= form.submit "Submit Assignment", class: "auth-submit" %>
+        <%= form.submit "Submit Summary",
+            class: "auth-submit",
+            id: "summary-submit" %>
 
       <% end %>
 
@@ -64,3 +122,244 @@
   </div>
 
 </div>
+
+<script>
+(function () {
+
+  function initializeWritingWorkspace() {
+    const form = document.getElementById("summary-form");
+    const textarea = document.getElementById("summary-content");
+    const wordCount = document.getElementById("word-count");
+    const wordWarning = document.getElementById("word-warning");
+    const submitButton = document.getElementById("summary-submit");
+    const timer = document.getElementById("countdown");
+    const timerWarning = document.getElementById("timer-warning");
+    const saveStatus = document.getElementById("save-status");
+
+    if (!form || !textarea || form.dataset.initialized === "true") return;
+
+    form.dataset.initialized = "true";
+
+    const wordLimit = <%= word_limit %>;
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    let finished = false;
+    let saveInProgress = false;
+    let saveTimeout = null;
+    let timerInterval = null;
+
+    function updateStatus(message) {
+      saveStatus.textContent = message;
+    }
+
+    function updateWordCount() {
+      const words = textarea.value.trim().split(/\s+/).filter(Boolean);
+      const count = words.length;
+
+      wordCount.textContent = count;
+
+      if (count > wordLimit) {
+        wordCount.style.color = "#dc2626";
+        wordWarning.style.display = "block";
+        submitButton.disabled = true;
+        submitButton.style.opacity = "0.5";
+      } else {
+        wordCount.style.color = "";
+        wordWarning.style.display = "none";
+        submitButton.disabled = finished;
+        submitButton.style.opacity = finished ? "0.5" : "1";
+      }
+    }
+
+    function lockWriting(message) {
+  finished = true;
+
+  textarea.disabled = true;
+  submitButton.disabled = true;
+
+  clearInterval(timerInterval);
+  clearTimeout(saveTimeout);
+
+  timer.textContent = "00:00:00";
+
+  timerWarning.textContent = message;
+  timerWarning.style.display = "block";
+
+  updateStatus(message);
+}
+    async function autosaveDraft() {
+      if (finished || saveInProgress) return;
+
+      saveInProgress = true;
+      updateStatus("Saving your draft...");
+
+      try {
+        const response = await fetch(form.dataset.autosaveUrl, {
+          method: "PATCH",
+          headers: {
+            "X-CSRF-Token": csrfToken,
+            "Accept": "application/json"
+          },
+          body: new FormData(form),
+          credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if (data.status === "auto_submitted") {
+          lockWriting("Your assignment was automatically submitted.");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Draft could not be saved.");
+        }
+
+        updateStatus("All changes saved.");
+
+      } catch (error) {
+        updateStatus("Unable to save. Please check your connection.");
+      } finally {
+        saveInProgress = false;
+      }
+    }
+
+    async function finalizeSubmission() {
+      if (finished) return;
+
+      finished = true;
+
+clearTimeout(saveTimeout);
+clearInterval(timerInterval);
+
+submitButton.disabled = true;
+
+updateStatus("Submitting your assignment...");
+
+try {
+  while (saveInProgress) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  const formData = new FormData(form);
+
+  textarea.disabled = true;
+
+  const response = await fetch(form.action, {
+    method: "PATCH",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+      "Accept": "application/json"
+    },
+    body: formData,
+    credentials: "same-origin"
+  });
+
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.errors?.join(", ") || data.message || "Submission failed."
+          );
+        }
+
+        lockWriting(
+          data.auto_submitted
+            ? "Time expired. Your work was automatically submitted."
+            : "Your assignment was submitted successfully."
+        );
+
+      } catch (error) {
+        finished = false;
+
+        textarea.disabled = false;
+        updateWordCount();
+
+        updateStatus(error.message);
+      }
+    }
+
+    textarea.addEventListener("input", function () {
+      updateWordCount();
+
+      if (finished) return;
+
+      clearTimeout(saveTimeout);
+
+      saveTimeout = setTimeout(autosaveDraft, 1000);
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      updateWordCount();
+
+      if (textarea.value.trim().split(/\s+/).filter(Boolean).length > wordLimit) {
+        return;
+      }
+
+      finalizeSubmission();
+    });
+
+    const deadline = new Date(timer.dataset.deadline).getTime();
+
+    if (!Number.isFinite(deadline)) {
+      timer.textContent = "Timer unavailable";
+      return;
+    }
+
+    function updateTimer() {
+      const remaining = deadline - Date.now();
+
+      if (remaining <= 0) {
+        timer.textContent = "00:00:00";
+        timerWarning.textContent = "Your writing time has expired.";
+        timerWarning.style.display = "block";
+
+        finalizeSubmission();
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      timer.textContent = [
+        hours,
+        minutes,
+        seconds
+      ].map(number => String(number).padStart(2, "0")).join(":");
+
+      if (remaining <= 300000) {
+        timerWarning.style.display = "block";
+      } else {
+        timerWarning.style.display = "none";
+      }
+    }
+
+    updateWordCount();
+    updateTimer();
+
+    timerInterval = setInterval(updateTimer, 1000);
+
+    const autosaveInterval = setInterval(autosaveDraft, 10000);
+
+    window.addEventListener("pagehide", function () {
+      clearInterval(autosaveInterval);
+      clearInterval(timerInterval);
+      clearTimeout(saveTimeout);
+    }, { once: true });
+
+  }
+
+  document.addEventListener("turbo:load", initializeWritingWorkspace);
+  document.addEventListener("turbo:frame-load", initializeWritingWorkspace);
+
+  initializeWritingWorkspace();
+
+})();
+</script>
+</turbo-frame>

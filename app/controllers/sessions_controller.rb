@@ -1,3 +1,4 @@
+
 class SessionsController < ApplicationController
 
   def new
@@ -7,17 +8,33 @@ class SessionsController < ApplicationController
     user = User.find_by(email: params[:email]&.downcase&.strip)
 
     if user && user.authenticate(params[:password])
+      reset_session
       session[:user_id] = user.id
-      redirect_to dashboard_path, notice: "Welcome back to ScribePass!"
+
+      redirect_to dashboard_path,
+                  notice: "Welcome back to ScribePass!"
     else
       flash.now[:alert] = "Invalid email or password."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
+  # NORMAL LOGOUT
+
   def destroy
-    session[:user_id] = nil
-    redirect_to root_path, notice: "You have logged out successfully."
+    reset_session
+
+    redirect_to root_path,
+                notice: "You have logged out successfully."
+  end
+
+  # SWITCH TO ANOTHER ACCOUNT
+
+  def switch_account
+    reset_session
+
+    redirect_to login_path,
+                notice: "You have been signed out. Log in with another account."
   end
 
 end

@@ -1,17 +1,49 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>ScribePass</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta charset="UTF-8">
+    <title>ScribePass | Writers Platform</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description" content="ScribePass Writers - A professional platform for writing assignments, learning and earning.">
+
+    <meta name="theme-color" content="#102844">
+
+    <!-- SEO AND SECURITY -->
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "style", "data-turbo-track": "reload" %>
+    <!-- PREMIUM GOOGLE FONTS -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin="anonymous">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- APPLICATION STYLESHEETS -->
+
+    <%= stylesheet_link_tag "application",
+        "data-turbo-track": "reload" %>
+
+    <%= stylesheet_link_tag "style",
+        "data-turbo-track": "reload" %>
+
+    <!-- APPLICATION JAVASCRIPT -->
+
     <%= javascript_importmap_tags %>
+
   </head>
 
   <body>
+
     <%= yield %>
+
   </body>
 </html>

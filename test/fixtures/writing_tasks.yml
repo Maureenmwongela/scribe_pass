@@ -1,13 +1,15 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  title: MyString
-  description: MyText
-  instructions: MyText
-  status: MyString
+  title: Test Writing Task
+  description: A test writing assignment.
+  instructions: Read the article and write a summary.
+  status: published
+  time_limit_minutes: 60
+  is_trial: true
 
 two:
-  title: MyString
-  description: MyText
-  instructions: MyText
-  status: MyString
+  title: Second Test Writing Task
+  description: Another test writing assignment.
+  instructions: Write a clear summary of the article.
+  status: draft
+  time_limit_minutes: 60
+  is_trial: false

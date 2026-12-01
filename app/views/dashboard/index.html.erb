@@ -1,84 +1,561 @@
 
-<div class="dashboard-page">
+<style>
+  .sp-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f7fb;
+    font-family: Arial, sans-serif;
+  }
 
-  <div class="dashboard-header">
-    <div>
-      <div class="logo">Scribe<span>Pass</span></div>
-      <p>MEMBER DASHBOARD</p>
+  .sp-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #102844;
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sp-brand {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    padding-left: 12px;
+  }
+
+  .sp-brand span {
+    color: #56b4ed;
+  }
+
+  .sp-sidebar-subtitle {
+    color: #9fb3c8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding-left: 12px;
+    margin-bottom: 35px;
+  }
+
+  .sp-nav-heading {
+    color: #91a8bf;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+  }
+
+  .sp-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sp-nav a {
+    display: block;
+    padding: 14px 15px;
+    color: #d5e1ed;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+
+  .sp-nav a:hover,
+  .sp-nav a.sp-active {
+    background: #244967;
+    color: white;
+  }
+
+  .sp-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+    border-top: 1px solid #34506a;
+  }
+
+  .sp-sidebar-bottom button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #244967;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .sp-sidebar-bottom button:hover {
+    background: #365f82;
+  }
+
+  .sp-main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 40px;
+  }
+
+  .sp-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sp-topbar p {
+    color: #718096;
+    font-size: 13px;
+    margin: 5px 0 0;
+  }
+
+  .sp-user {
+    color: #17365d;
+    font-weight: bold;
+  }
+
+  .sp-welcome {
+    margin: 35px 0 30px;
+    padding: 35px;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #17365d, #28618b);
+    color: white;
+  }
+
+  .sp-welcome small {
+    color: #b9d9f1;
+    letter-spacing: 2px;
+    font-weight: bold;
+  }
+
+  .sp-welcome h1 {
+    font-size: 30px;
+    margin: 15px 0 10px;
+  }
+
+  .sp-welcome p {
+    color: #e0edf8;
+    line-height: 1.7;
+    margin-bottom: 0;
+  }
+
+  .sp-section-title {
+    color: #17365d;
+    margin: 30px 0 18px;
+  }
+
+  .sp-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .sp-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid #e7edf4;
+    box-shadow: 0 4px 15px rgba(16, 40, 68, 0.04);
+  }
+
+  .sp-card-icon {
+    font-size: 27px;
+    margin-bottom: 15px;
+  }
+
+  .sp-card h3 {
+    color: #17365d;
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  .sp-card p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+  }
+
+  .sp-card a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #1769aa;
+    font-weight: bold;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .sp-card a:hover {
+    text-decoration: underline;
+  }
+
+  .sp-account {
+    margin-top: 30px;
+    padding: 25px;
+    background: white;
+    border: 1px solid #e7edf4;
+    border-radius: 13px;
+  }
+
+  .sp-account h3 {
+    color: #17365d;
+    margin-bottom: 20px;
+  }
+
+  .sp-account p {
+    color: #526477;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1f5;
+    margin: 0;
+  }
+
+  .sp-account p:last-child {
+    border-bottom: none;
+  }
+
+  .sp-status {
+    color: #16834a;
+    font-weight: bold;
+  }
+
+  .sp-status-warning {
+    color: #d97706;
+    font-weight: bold;
+  }
+
+  .sp-status-rejected {
+    color: #dc4444;
+    font-weight: bold;
+  }
+
+  .sp-footer {
+    text-align: center;
+    color: #8a98a8;
+    font-size: 12px;
+    margin-top: 35px;
+  }
+
+  @media (max-width: 900px) {
+    .sp-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 650px) {
+    .sp-layout {
+      flex-direction: column;
+    }
+
+    .sp-sidebar {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px;
+    }
+
+    .sp-sidebar-subtitle,
+.sp-nav-heading {
+    display: none;
+}
+
+.sp-sidebar-bottom {
+    display: block;
+    margin-top: 15px;
+    padding-top: 12px;
+}
+
+
+
+    .sp-nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .sp-nav a {
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .sp-main {
+      padding: 20px;
+    }
+
+    .sp-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .sp-welcome {
+      padding: 25px;
+    }
+
+    .sp-welcome h1 {
+      font-size: 24px;
+    }
+  }
+</style>
+
+
+<div class="sp-layout">
+
+  <!-- SIDEBAR -->
+
+  <aside class="sp-sidebar">
+
+    <div class="sp-brand">
+      Scribe<span>Pass</span>
     </div>
 
-    <div class="dashboard-user">
-      <span><%= current_user.full_name %></span>
-
-      <%= button_to "Log Out", logout_path,
-          method: :delete,
-          class: "logout-btn" %>
-    </div>
-  </div>
-
-  <div class="dashboard-content">
-
-    <div class="dashboard-welcome">
-      <p class="eyebrow">YOUR WRITING JOURNEY</p>
-
-      <h1>Welcome back, <%= current_user.full_name %>!</h1>
-
-      <p>
-        Your ScribePass workspace is ready.
-        Keep learning, practising and developing your writing skills.
-      </p>
+    <div class="sp-sidebar-subtitle">
+      MEMBER WORKSPACE
     </div>
 
-    <div class="dashboard-stats">
+    <div class="sp-nav-heading">
+      MAIN MENU
+    </div>
 
-      <div class="dashboard-card">
-        <div class="dashboard-icon">📚</div>
-        <h3>Available Tasks</h3>
-        <p>Explore writing assignments and learning activities.</p>
-        <%= link_to "View My Submissions",
-    submissions_path,
-    class: "dashboard-card-link" %>
+    <nav class="sp-nav">
+
+      <%= link_to "▦ Dashboard",
+          dashboard_path,
+          class: "sp-active",
+          data: { turbo_frame: "workspace" } %>
+
+      <%= link_to "♙ My Profile",
+          profile_path,
+          data: { turbo_frame: "workspace" } %>
+
+      <%= link_to "▤ Writing Tasks",
+          writing_tasks_path,
+          data: { turbo_frame: "workspace" } %>
+
+      <%= link_to "▣ My Submissions",
+          submissions_path,
+          data: { turbo_frame: "workspace" } %>
+
+      <%= link_to "💰 Payments",
+          payments_path,
+          data: { turbo_frame: "workspace" } %>
+
+      <% if current_user.admin? %>
+
+        <%= link_to "💳 Payment Management",
+            admin_task_earnings_path,
+            data: { turbo_frame: "workspace" } %>
+
+        <%= link_to "✓ Account Verification",
+            admin_registration_verifications_path,
+            data: { turbo_frame: "workspace" } %>
+
+      <% end %>
+      </nav>
+
+      <!-- SETTINGS AT BOTTOM OF SIDEBAR -->
+  
+      <div class="sp-sidebar-bottom">
+  
+        <%= link_to "⚙ Settings",
+            settings_path,
+            class: "sp-settings-link",
+            data: { turbo_frame: "workspace" } %>
+  
+      </div>
+  
+    </aside>
+    
+
+  <!-- MAIN CONTENT AREA -->
+
+  <main class="sp-main">
+
+    <turbo-frame id="workspace">
+
+      <!-- TOP BAR -->
+
+      <div class="sp-topbar">
+
+        <div>
+          <h2 style="color: #17365d; margin: 0;">
+            Dashboard
+          </h2>
+
+          <p>Your personal writing workspace</p>
+        </div>
+
+        <div class="sp-user">
+          <%= current_user.full_name %>
+        </div>
+
       </div>
 
-      <div class="dashboard-card">
-        <div class="dashboard-icon">📝</div>
-        <h3>My Submissions</h3>
-        <p>View and track your submitted writing assignments.</p>
-        <span>Coming Soon</span>
+
+      <!-- WELCOME SECTION -->
+
+      <section class="sp-welcome">
+
+        <small>YOUR WRITING JOURNEY</small>
+
+        <h1>
+          Welcome back, <%= current_user.full_name %>!
+        </h1>
+
+        <p>
+          Your ScribePass workspace is ready.
+          Keep learning, practising and developing
+          your writing skills.
+        </p>
+
+      </section>
+
+
+      <!-- WORKSPACE CARDS -->
+
+      <h2 class="sp-section-title">
+        Your Workspace
+      </h2>
+
+      <div class="sp-cards">
+
+        <!-- WRITING TASKS -->
+
+        <div class="sp-card">
+
+          <div class="sp-card-icon">📚</div>
+
+          <h3>Writing Tasks</h3>
+
+          <p>
+            Discover available reading assignments
+            and improve your writing skills.
+          </p>
+
+          <%= link_to "Explore Tasks →",
+              writing_tasks_path,
+              data: { turbo_frame: "workspace" } %>
+
+        </div>
+
+
+        <!-- SUBMISSIONS -->
+
+        <div class="sp-card">
+
+          <div class="sp-card-icon">📝</div>
+
+          <h3>My Submissions</h3>
+
+          <p>
+            View your submitted summaries and
+            track your assignment progress.
+          </p>
+
+          <%= link_to "View Submissions →",
+              submissions_path,
+              data: { turbo_frame: "workspace" } %>
+
+        </div>
+
+
+        <!-- PROFILE -->
+
+        <div class="sp-card">
+
+          <div class="sp-card-icon">👤</div>
+
+          <h3>My Profile</h3>
+
+          <p>
+            View and update your personal
+            account information.
+          </p>
+
+          <%= link_to "Manage Profile →",
+              profile_path,
+              data: { turbo_frame: "workspace" } %>
+
+        </div>
+
       </div>
 
-      <div class="dashboard-card">
-        <div class="dashboard-icon">👑</div>
-        <h3>Membership</h3>
-        <p>View your membership information and access status.</p>
-        <span>Not Activated</span>
+
+      <!-- ACCOUNT INFORMATION -->
+
+      <section class="sp-account">
+
+        <h3>My Account Information</h3>
+
+        <p>
+          <strong>Full Name:</strong>
+          <%= current_user.full_name %>
+        </p>
+
+        <p>
+          <strong>Email Address:</strong>
+          <%= current_user.email %>
+        </p>
+
+        <p>
+
+          <strong>Account Status:</strong>
+
+          <% if current_user.admin? %>
+
+            <span class="sp-status">
+              Administrator Account
+            </span>
+
+          <% elsif current_user.registration_verified? %>
+
+            <span class="sp-status">
+              Verified Writer
+            </span>
+
+          <% elsif current_user.registration_payment_submitted? %>
+
+            <span class="sp-status-warning">
+              Payment Awaiting Verification
+            </span>
+
+          <% elsif current_user.registration_status == "payment_rejected" %>
+
+            <span class="sp-status-rejected">
+              Payment Reference Rejected
+            </span>
+
+          <% else %>
+
+            <span class="sp-status-warning">
+              Unverified Writer
+            </span>
+
+          <% end %>
+
+        </p>
+
+        <% unless current_user.admin? || current_user.registration_verified? %>
+
+          <p>
+            Your writer account requires registration payment
+            verification before accessing additional assignments.
+
+            <%= link_to "View Verification Details",
+                new_registration_payment_path,
+                data: { turbo_frame: "workspace" } %>
+          </p>
+
+        <% end %>
+
+      </section>
+
+
+      <!-- FOOTER -->
+
+      <div class="sp-footer">
+        ScribePass © <%= Date.current.year %>.
+        Empowering writers through learning and practice.
       </div>
 
-      <div class="dashboard-card">
-  <div class="dashboard-icon">📚</div>
-  <h3>Available Tasks</h3>
-  <p>Explore writing assignments and learning activities.</p>
+    </turbo-frame>
 
-  <%= link_to "Explore Writing Tasks",
-      writing_tasks_path,
-      class: "dashboard-card-link" %>
-</div>
-
-    </div>
-
-    <div class="dashboard-profile">
-      <h2>My Account Information</h2>
-
-      <p><strong>Full Name:</strong> <%= current_user.full_name %></p>
-
-      <p><strong>Email Address:</strong> <%= current_user.email %></p>
-
-      <p><strong>Account Status:</strong> Active</p>
-    </div>
-
-    <%= link_to "← Back to ScribePass Home", root_path,
-        class: "dashboard-back" %>
-
-  </div>
+  </main>
 
 </div>

@@ -13,4 +13,14 @@ class SubmissionMailer < ApplicationMailer
     )
   end
 
+  def selected(submission)
+    @submission = submission
+    @user = submission.user
+
+    mail(
+      to: @user.email,
+      subject: "Congratulations! Welcome to ScribePass Writers"
+    )
+  end
+
 end

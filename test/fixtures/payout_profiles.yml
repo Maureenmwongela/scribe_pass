@@ -1,0 +1,24 @@
+
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  payment_method: mpesa
+  account_name: Test User
+  mpesa_phone: "0712345678"
+  bank_name:
+  bank_account_name:
+  bank_account_number:
+  bank_branch:
+  paypal_email:
+
+two:
+  user: two
+  payment_method: paypal
+  account_name: Test User Two
+  mpesa_phone:
+  bank_name:
+  bank_account_name:
+  bank_account_number:
+  bank_branch:
+  paypal_email: test@example.com

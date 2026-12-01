@@ -1,5 +1,5 @@
+<turbo-frame id="workspace">
 <div class="auth-page">
-
   <div class="auth-card">
 
     <div class="logo">Scribe<span>Pass</span></div>
@@ -7,7 +7,7 @@
     <h1>Edit Writing Task</h1>
 
     <p class="auth-subtitle">
-      Update the assignment details.
+      Update the article and assignment details.
     </p>
 
     <% if @writing_task.errors.any? %>
@@ -34,9 +34,49 @@
       </div>
 
       <div class="form-group">
-        <%= form.label :instructions, "Assignment Instructions" %>
-        <%= form.text_area :instructions, rows: 8 %>
+        <%= form.label :article_title, "Article Title" %>
+        <%= form.text_field :article_title %>
       </div>
+
+      <div class="form-group">
+        <%= form.label :article_url, "Article Reading Link" %>
+        <%= form.url_field :article_url %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :category, "Article Category" %>
+        <%= form.select :category,
+            [
+              ["Technology", "Technology"],
+              ["Education", "Education"],
+              ["Leadership", "Leadership"],
+              ["Business and Finance", "Business and Finance"],
+              ["Environment", "Environment"],
+              ["Health", "Health"],
+              ["Communication", "Communication"],
+              ["General Knowledge", "General Knowledge"]
+            ],
+            { include_blank: "Select a category" } %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :instructions, "Assignment Instructions" %>
+        <%= form.text_area :instructions, rows: 6 %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :max_words, "Maximum Summary Words" %>
+        <%= form.number_field :max_words, min: 1, max: 500 %>
+        <small>Maximum allowed: 500 words.</small>
+      </div>
+      <div class="form-group">
+      <%= form.label :time_limit_minutes, "Writing Time Limit (Minutes)" %>
+      <%= form.number_field :time_limit_minutes,
+          min: 1,
+          max: 300,
+          required: true %>
+      <small>Set how many minutes writers have to complete this assignment.</small>
+    </div>
 
       <div class="form-group">
         <%= form.label :status, "Publication Status" %>
@@ -45,8 +85,7 @@
              ["Publish Now", "published"]] %>
       </div>
 
-      <%= form.submit "Update Writing Task",
-          class: "auth-submit" %>
+      <%= form.submit "Update Writing Task", class: "auth-submit" %>
 
     <% end %>
 
@@ -57,5 +96,5 @@
     </div>
 
   </div>
-
 </div>
+</turbo-frame>

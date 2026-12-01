@@ -1,3 +1,4 @@
+
 <div class="auth-page">
   <div class="auth-card">
 
@@ -12,6 +13,12 @@
     <% if flash[:alert] %>
       <div class="form-errors">
         <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <% if flash[:notice] %>
+      <div class="success-message">
+        <%= flash[:notice] %>
       </div>
     <% end %>
 
@@ -39,6 +46,10 @@
             Show
           </button>
         </div>
+      </div>
+
+      <div class="forgot-password">
+        <%= link_to "Forgot Password?", new_password_reset_path %>
       </div>
 
       <%= form.submit "Log In", class: "auth-submit" %>

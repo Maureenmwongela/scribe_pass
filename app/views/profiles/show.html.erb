@@ -1,37 +1,258 @@
-<div class="dashboard-page">
 
-  <div class="dashboard-header">
-    <div>
-      <div class="logo">Scribe<span>Pass</span></div>
-      <p>MY PROFILE</p>
+<turbo-frame id="workspace">
+
+  <div class="sp-profile-page">
+
+    <!-- PAGE HEADING -->
+
+    <div class="sp-profile-page-heading">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL SPACE</p>
+        <h1>My Profile</h1>
+        <p>Manage your ScribePass identity and account information.</p>
+      </div>
+
+      <%= link_to "← Dashboard",
+          dashboard_path,
+          class: "sp-profile-back",
+          data: { turbo_frame: "workspace" } %>
     </div>
 
-    <div class="dashboard-user">
-      <span><%= current_user.full_name %></span>
-      <%= button_to "Log Out", logout_path,
-          method: :delete,
-          class: "logout-btn" %>
+    <!-- PROFILE IDENTITY CARD -->
+
+    <div class="sp-profile-card">
+
+      <div class="sp-profile-cover"></div>
+
+      <div class="sp-profile-identity">
+
+        <div class="sp-profile-avatar">
+          <%= @user.full_name.to_s.first&.upcase || "U" %>
+        </div>
+
+        <div class="sp-profile-identity-details">
+
+          <h2><%= @user.full_name %></h2>
+
+          <p><%= @user.email %></p>
+
+          <div class="sp-profile-badges">
+
+            <% if @user.admin? %>
+
+              <span class="sp-profile-badge admin">
+                Administrator
+              </span>
+
+            <% elsif @user.registration_verified? %>
+
+              <span class="sp-profile-badge verified">
+                ✓ Verified Writer
+              </span>
+
+            <% elsif @user.registration_payment_submitted? %>
+
+              <span class="sp-profile-badge pending">
+                Payment Awaiting Verification
+              </span>
+
+            <% elsif @user.registration_status == "payment_rejected" %>
+
+              <span class="sp-profile-badge rejected">
+                Payment Rejected
+              </span>
+
+            <% else %>
+
+              <span class="sp-profile-badge unverified">
+                Unverified Writer
+              </span>
+
+            <% end %>
+
+          </div>
+
+        </div>
+
+        <div class="sp-profile-edit-area">
+
+          <%= link_to "Edit Profile",
+              edit_profile_path,
+              class: "sp-profile-edit-button",
+              data: { turbo_frame: "workspace" } %>
+
+        </div>
+
+      </div>
+
+      <!-- ACCOUNT DETAILS -->
+
+      <div class="sp-profile-details-section">
+
+        <div class="sp-profile-section-heading">
+          <div>
+            <h3>Personal Information</h3>
+            <p>Your registered ScribePass account details.</p>
+          </div>
+        </div>
+
+        <div class="sp-profile-details-grid">
+
+          <div class="sp-profile-detail">
+
+            <span class="sp-profile-detail-icon">👤</span>
+
+            <div>
+              <small>FULL NAME</small>
+              <strong><%= @user.full_name %></strong>
+            </div>
+
+          </div>
+
+          <div class="sp-profile-detail">
+
+            <span class="sp-profile-detail-icon">✉</span>
+
+            <div>
+              <small>EMAIL ADDRESS</small>
+              <strong><%= @user.email %></strong>
+            </div>
+
+          </div>
+
+          <div class="sp-profile-detail">
+
+            <span class="sp-profile-detail-icon">🛡</span>
+
+            <div>
+              <small>ACCOUNT TYPE</small>
+              <strong>
+                <%= @user.admin? ? "Administrator" : "Writer Account" %>
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="sp-profile-detail">
+
+            <span class="sp-profile-detail-icon">📅</span>
+
+            <div>
+              <small>MEMBER SINCE</small>
+              <strong><%= @user.created_at.strftime("%d %B %Y") %></strong>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ACCOUNT STATUS -->
+
+      <div class="sp-profile-status-section">
+
+        <div>
+          <h3>Account Status</h3>
+          <p>Your current ScribePass account verification status.</p>
+        </div>
+
+        <% if @user.admin? %>
+
+          <span class="sp-profile-badge admin">
+            Administrator Account
+          </span>
+
+        <% elsif @user.registration_verified? %>
+
+          <span class="sp-profile-badge verified">
+            ✓ Account Verified
+          </span>
+
+        <% elsif @user.registration_payment_submitted? %>
+
+          <span class="sp-profile-badge pending">
+            Awaiting Payment Confirmation
+          </span>
+
+        <% elsif @user.registration_status == "payment_rejected" %>
+
+          <span class="sp-profile-badge rejected">
+            Payment Reference Rejected
+          </span>
+
+        <% else %>
+
+          <span class="sp-profile-badge unverified">
+            Verification Required
+          </span>
+
+        <% end %>
+
+      </div>
+
+      <% unless @user.admin? || @user.registration_verified? %>
+
+        <div class="sp-profile-verification-notice">
+
+          <strong>Complete your account verification</strong>
+
+          <p>
+            Pay the one-time KES 500 registration fee to unlock
+            additional writing assignments and withdrawal requests
+            for your approved earnings.
+          </p>
+
+          <%= link_to "View Verification Details →",
+              new_registration_payment_path,
+              data: { turbo_frame: "workspace" } %>
+
+        </div>
+
+      <% end %>
+
     </div>
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="sp-profile-quick-actions">
+
+      <%= link_to profile_path,
+          class: "sp-profile-action-card",
+          data: { turbo_frame: "workspace" } do %>
+
+        <span>👤</span>
+        <strong>My Profile</strong>
+        <small>View your account information</small>
+
+      <% end %>
+
+      <%= link_to settings_path,
+          class: "sp-profile-action-card",
+          data: { turbo_frame: "workspace" } do %>
+
+        <span>⚙</span>
+        <strong>Account Settings</strong>
+        <small>Manage your ScribePass account</small>
+
+      <% end %>
+
+      <% unless @user.admin? %>
+
+        <%= link_to payments_path,
+            class: "sp-profile-action-card",
+            data: { turbo_frame: "workspace" } do %>
+
+          <span>💰</span>
+          <strong>My Earnings</strong>
+          <small>View rewards and payments</small>
+
+        <% end %>
+
+      <% end %>
+
+    </div>
+
   </div>
 
-  <div class="dashboard-content">
-
-    <div class="dashboard-profile">
-      <h2>My Profile Information</h2>
-
-      <p><strong>Full Name:</strong> <%= @user.full_name %></p>
-
-      <p><strong>Email Address:</strong> <%= @user.email %></p>
-
-      <p><strong>Account Status:</strong> Active</p>
-
-      <%= link_to "Edit My Profile", edit_profile_path,
-          class: "auth-submit" %>
-    </div>
-
-    <%= link_to "← Back to Dashboard", dashboard_path,
-        class: "dashboard-back" %>
-
-  </div>
-
-</div>
+</turbo-frame>

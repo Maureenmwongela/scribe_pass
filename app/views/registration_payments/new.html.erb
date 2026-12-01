@@ -1,0 +1,155 @@
+
+<turbo-frame id="workspace">
+
+  <div class="registration-payment-page">
+
+    <div class="registration-payment-card">
+
+      <div class="logo">Scribe<span>Pass</span></div>
+
+      <p class="eyebrow">WRITER ACCOUNT VERIFICATION</p>
+
+      <h1>Activate Your Writer Account</h1>
+
+      <p class="registration-payment-subtitle">
+        Complete your registration payment and submit your
+        transaction reference for administrator verification.
+      </p>
+
+      <!-- CURRENT ACCOUNT STATUS -->
+
+      <div class="registration-status-box">
+
+        <strong>Account Status</strong>
+
+        <span class="registration-status-badge status-unverified">
+          <%= current_user.registration_status.humanize %>
+        </span>
+
+      </div>
+
+      <!-- PAYMENT INSTRUCTIONS -->
+
+      
+<div class="registration-payment-instructions">
+
+<h3>Registration Payment Instructions</h3>
+
+<p>
+  Complete your one-time registration payment of
+  <strong>KES 500</strong> to unlock additional writing assignments.
+</p>
+
+<div class="test-payment-details">
+
+  <p><strong>TEST PAYMENT DETAILS</strong></p>
+
+  <p>
+    <strong>Payment Method:</strong> M-Pesa Paybill
+  </p>
+
+  <p>
+    <strong>Paybill Number:</strong> 714777
+  </p>
+
+  <p>
+    <strong>Account Number:</strong> 0768737448
+  </p>
+
+  <p>
+    <strong>Account Name:</strong> Maureen
+  </p>
+
+  <p>
+    <strong>Registration Fee:</strong> KES 500
+  </p>
+
+</div>
+
+<p>
+  After paying, keep your M-Pesa transaction confirmation
+  and submit its transaction reference below.
+</p>
+
+<p>
+  <strong>Important:</strong> These are temporary test payment
+  details and will be replaced with the official ScribePass
+  payment destination. Confirm the recipient details displayed
+  by M-Pesa before completing your payment.
+</p>
+
+</div>
+
+      <!-- REJECTED PAYMENT NOTICE -->
+
+      <% if current_user.registration_status == "payment_rejected" %>
+
+        <div class="registration-rejected-notice">
+          <strong>Your previous payment reference was not verified.</strong>
+          <p>
+            Please check your transaction information before
+            submitting another reference.
+          </p>
+        </div>
+
+      <% end %>
+
+      <!-- PAYMENT REFERENCE FORM -->
+
+      <% if flash[:alert].present? %>
+        <div class="form-errors">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+
+      <%= form_with url: registration_payment_path,
+          scope: :registration_payment,
+          method: :post,
+          local: true do |form| %>
+
+        <div class="form-group">
+
+          <%= form.label :reference, "Payment Transaction Reference" %>
+
+          <%= form.text_field :reference,
+              value: @payment_reference,
+              placeholder: "Enter your payment transaction code",
+              required: true,
+              maxlength: 80,
+              minlength: 4,
+              autocomplete: "off" %>
+
+          <small>
+            Enter the transaction reference shown on your
+            official payment confirmation message.
+          </small>
+
+        </div>
+
+        <button type="submit" class="registration-submit-button">
+          Submit Payment for Verification
+        </button>
+
+      <% end %>
+
+      <div class="registration-verification-note">
+
+        <strong>What happens next?</strong>
+
+        <p>
+          Your transaction reference will be reviewed by the
+          ScribePass administrator. Your account will only be
+          activated after the payment has been confirmed.
+        </p>
+
+      </div>
+
+      <%= link_to "Back to Dashboard",
+          dashboard_path,
+          class: "registration-back-link" %>
+
+    </div>
+
+  </div>
+
+</turbo-frame>
