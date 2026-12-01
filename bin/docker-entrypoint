@@ -1,15 +1,16 @@
 #!/bin/bash -e
 
-# Prepare the main application database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
-  ./bin/rails db:prepare
 
-  # Load Solid Queue schema if its tables do not exist
+  # Load Solid Queue schema first if its tables do not exist
   if ! ./bin/rails runner 'exit(ActiveRecord::Base.connection.table_exists?("solid_queue_jobs") ? 0 : 1)'; then
     ./bin/rails db:schema:load:queue
   fi
 
-  # Apply pending Solid Queue migrations
+  # Prepare the main application database
+  ./bin/rails db:prepare
+
+  # Apply any remaining Solid Queue migrations
   ./bin/rails db:migrate:queue
 fi
 
