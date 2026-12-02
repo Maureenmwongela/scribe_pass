@@ -1,3 +1,4 @@
+
 # SQLite for local development and testing
 default: &default
   adapter: sqlite3
@@ -28,10 +29,15 @@ production:
     adapter: postgresql
     encoding: unicode
     pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-    url: <%= ENV["DATABASE_URL"] %>
+    <% if ENV["DATABASE_URL"] %>
+    url: <%= ENV["DATABASE_URL"].to_json %>
+    <% end %>
   queue:
     adapter: postgresql
     encoding: unicode
     pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-    url: <%= ENV["QUEUE_DATABASE_URL"] || ENV["DATABASE_URL"] %>
+    <% queue_database_url = ENV["QUEUE_DATABASE_URL"] || ENV["DATABASE_URL"] %>
+    <% if queue_database_url %>
+    url: <%= queue_database_url.to_json %>
+    <% end %>
     migrations_paths: db/queue_migrate
