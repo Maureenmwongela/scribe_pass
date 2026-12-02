@@ -33,22 +33,7 @@
     <p class="auth-footer">
       Remember your password?
       <%= link_to "Back to Login", login_path, class: "auth-link" %>
-    </p><div class="form-group">
-  <%= form.label :max_words, "Maximum Summary Words" %>
-  <%= form.number_field :max_words,
-      min: 1,
-      max: 500,
-      placeholder: 500 %>
-  <small>Your summary must not exceed 500 words.</small>
-</div>
-<div class="form-group">
-  <%= form.label :time_limit_minutes, "Writing Time Limit (Minutes)" %>
-  <%= form.number_field :time_limit_minutes,
-      min: 1,
-      max: 300,
-      placeholder: 60,
-      required: true %>
-  <small>Set how many minutes writers have to complete this assignment.</small>
-</div>
+    </p>
+
   </div>
 </div>
