@@ -1,6 +1,11 @@
 #!/bin/bash -e
 
-# Prepare the application and its databases before starting Rails
+# Start Solid Queue on the background worker service
+if [ "${SOLID_QUEUE_WORKER}" = "1" ]; then
+  exec bundle exec bin/jobs start
+fi
+
+# Prepare the application databases before starting Rails
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   ./bin/rails db:prepare
 fi
