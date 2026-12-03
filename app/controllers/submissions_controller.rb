@@ -87,10 +87,9 @@ before_action :require_admin,
     @submission.submitted_at = Time.current
 
     if @submission.save
-      SubmissionMailer.submitted(@submission).deliver_later
-
+      SubmissionMailer.submitted(@submission).deliver_now
       redirect_to submissions_path,
-                  notice: "Your assignment has been submitted successfully. A confirmation email will be sent to your email address."
+      notice: "Your assignment has been submitted successfully. A confirmation email has been sent to your email address."
     else
       render :new, status: :unprocessable_entity
     end
@@ -123,8 +122,7 @@ before_action :require_admin,
       @submission.auto_submitted = true
 
       if @submission.save(validate: false)
-        SubmissionMailer.submitted(@submission).deliver_later
-
+        SubmissionMailer.submitted(@submission).deliver_now
         render json: {
           status: "auto_submitted",
           message: "Your writing time has expired."
@@ -181,8 +179,7 @@ before_action :require_admin,
     saved = expired ? @submission.save(validate: false) : @submission.save
 
     if saved
-      SubmissionMailer.submitted(@submission).deliver_later
-
+      SubmissionMailer.submitted(@submission).deliver_now
       render json: {
         status: "submitted",
         auto_submitted: expired,
