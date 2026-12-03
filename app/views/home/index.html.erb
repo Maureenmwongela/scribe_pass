@@ -28,13 +28,12 @@
         <% if current_user.present? %>
           <%= link_to "My Dashboard", dashboard_path, class: "login-btn" %>
         <% else %>
-          <%= link_to "Login", "/login", class: "login-btn" %>
-          <%= link_to "Get Started", "/register", class: "register-btn" %>
+          <%= link_to "Login", login_path, class: "login-btn" %>
+          <%= link_to "Get Started", new_registration_path, class: "register-btn" %>
         <% end %>
       </div>
     </div>
   </header>
-
 
   <!-- HERO SECTION -->
   <section class="hero earning-hero">
@@ -57,7 +56,7 @@
         <% if current_user.present? %>
           <%= link_to "Go to My Dashboard", dashboard_path, class: "register-btn" %>
         <% else %>
-          <%= link_to "Join ScribePass", "/register", class: "register-btn" %>
+          <%= link_to "Join ScribePass", new_registration_path, class: "register-btn" %>
           <%= link_to "Learn How It Works", "#how-it-works", class: "learn-btn" %>
         <% end %>
       </div>
@@ -84,7 +83,6 @@
     </div>
 
   </section>
-
 
   <!-- HOW IT WORKS -->
   <section class="how-section premium-how-section" id="how-it-works">
@@ -139,7 +137,6 @@
     </div>
   </section>
 
-
   <!-- EARNINGS SECTION -->
   <section class="earnings-section" id="earnings">
 
@@ -187,7 +184,6 @@
 
     </div>
   </section>
-
 
   <!-- BENEFITS SECTION -->
   <section class="benefits-section">
@@ -238,7 +234,6 @@
     </div>
   </section>
 
-
   <!-- ABOUT SECTION -->
   <section class="about-section" id="about">
 
@@ -262,7 +257,6 @@
 
   </section>
 
-
   <!-- FINAL CALL TO ACTION -->
   <section class="homepage-final-cta">
 
@@ -278,11 +272,10 @@
     <% if current_user.present? %>
       <%= link_to "Visit My Dashboard", dashboard_path, class: "register-btn" %>
     <% else %>
-      <%= link_to "Get Started Today", "/register", class: "register-btn" %>
+      <%= link_to "Get Started Today", new_registration_path, class: "register-btn" %>
     <% end %>
 
   </section>
-
 
   <!-- FOOTER -->
   <footer class="site-footer" id="contact">
