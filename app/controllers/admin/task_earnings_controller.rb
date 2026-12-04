@@ -97,48 +97,79 @@ module Admin
 
     # RECORD ACTUAL PAYMENT
 
+
     def mark_paid
 
-      unless @earning.status == "available" &&
-             @earning.withdrawal_status == "approved"
+      result = nil
 
-        redirect_to admin_task_earnings_path,
-                    alert: "Only approved withdrawal requests can be paid."
-        return
+      @earning.with_lock do
 
-      end
+        unless @earning.status == "available" &&
+               @earning.withdrawal_status == "approved"
 
-      payout_profile = @earning.user.payout_profile
+          result = :not_eligible
+          next
 
-      unless payout_profile
-        redirect_to admin_task_earnings_path,
-                    alert: "The writer has not provided payment details."
-        return
-      end
+        end
 
-      details = payment_params
+        payout_profile = @earning.user.payout_profile
 
-      unless details[:paid_via] == payout_profile.payment_method
-        redirect_to admin_task_earnings_path,
-                    alert: "Payment method must match the writer's saved details."
-        return
-      end
+        unless payout_profile
+          result = :missing_profile
+          next
+        end
 
-      if @earning.update(
-        details.merge(
-          status: "paid",
-          withdrawal_status: "paid",
-          paid_at: Time.current
+        details = payment_params
+
+        unless details[:paid_via] == payout_profile.payment_method
+          result = :wrong_payment_method
+          next
+        end
+
+        if @earning.update(
+          details.merge(
+            status: "paid",
+            withdrawal_status: "paid",
+            paid_at: Time.current
+          )
         )
-      )
+
+          result = :paid
+
+        else
+
+          result = @earning.errors.full_messages.to_sentence
+
+        end
+
+      end
+
+      case result
+
+      when :paid
 
         redirect_to admin_task_earnings_path,
                     notice: "Payment successfully recorded for #{@earning.user.full_name}."
 
+      when :not_eligible
+
+        redirect_to admin_task_earnings_path,
+                    alert: "This earning has already been paid or is not approved for payment."
+
+      when :missing_profile
+
+        redirect_to admin_task_earnings_path,
+                    alert: "The writer has not provided payment details."
+
+      when :wrong_payment_method
+
+        redirect_to admin_task_earnings_path,
+                    alert: "Payment method must match the writer's saved details."
+
       else
 
         redirect_to admin_task_earnings_path,
-                    alert: "Payment was not recorded: #{@earning.errors.full_messages.to_sentence}"
+                    alert: "Payment was not recorded: #{result}"
 
       end
 
