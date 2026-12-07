@@ -28,57 +28,62 @@
 
       </div>
 
+
+
       <!-- PAYMENT INSTRUCTIONS -->
 
-      
-<div class="registration-payment-instructions">
+      <% payment = Rails.application.config.x.registration_payment %>
 
-<h3>Registration Payment Instructions</h3>
+      <div class="registration-payment-instructions">
 
-<p>
-  Complete your one-time registration payment of
-  <strong>KES 500</strong> to unlock additional writing assignments.
-</p>
+        <h3>Registration Payment Instructions</h3>
 
-<div class="test-payment-details">
+        <p>
+          Complete your one-time registration payment of
+          <strong>KES 500</strong>.
+        </p>
 
-  <p><strong>TEST PAYMENT DETAILS</strong></p>
+        <div class="test-payment-details">
 
-  <p>
-    <strong>Payment Method:</strong> M-Pesa Paybill
-  </p>
+          <p><strong>OFFICIAL SCRIBEPASS PAYMENT DETAILS</strong></p>
 
-  <p>
-    <strong>Paybill Number:</strong> 714777
-  </p>
+          <p>
+            <strong>Payment Method:</strong> M-Pesa Paybill
+          </p>
 
-  <p>
-    <strong>Account Number:</strong> 0768737448
-  </p>
+          <p>
+            <strong>Paybill Number:</strong>
+            <%= payment[:paybill_number] %>
+          </p>
 
-  <p>
-    <strong>Account Name:</strong> Maureen
-  </p>
+          <p>
+            <strong>Account Number:</strong>
+            <%= payment[:account_number] %>
+          </p>
 
-  <p>
-    <strong>Registration Fee:</strong> KES 500
-  </p>
+          <p>
+            <strong>Account Name:</strong>
+            <%= payment[:account_name] %>
+          </p>
 
-</div>
+          <p>
+            <strong>Registration Fee:</strong> KES 500
+          </p>
 
-<p>
-  After paying, keep your M-Pesa transaction confirmation
-  and submit its transaction reference below.
-</p>
+        </div>
 
-<p>
-  <strong>Important:</strong> These are temporary test payment
-  details and will be replaced with the official ScribePass
-  payment destination. Confirm the recipient details displayed
-  by M-Pesa before completing your payment.
-</p>
+        <p>
+          After paying, keep your M-Pesa transaction confirmation
+          and submit its transaction reference below.
+        </p>
 
-</div>
+        <p>
+          <strong>Important:</strong> Confirm that the recipient
+          details displayed by M-Pesa match ScribePass before
+          completing your payment.
+        </p>
+
+      </div>
 
       <!-- REJECTED PAYMENT NOTICE -->
 

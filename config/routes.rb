@@ -14,7 +14,13 @@ Rails.application.routes.draw do
         patch :reject_withdrawal
       end
     end
-
+    resources :withdrawal_requests, only: [:index] do
+      member do
+        patch :approve
+        patch :reject
+        patch :mark_paid
+      end
+    end
     resources :registration_verifications, only: [:index] do
       member do
         patch :verify
@@ -40,7 +46,9 @@ Rails.application.routes.draw do
      to: "registration_payments#prompt",
      as: :registration_payment_prompt
 
-
+     post "/payments/request-withdrawal",
+     to: "payments#request_combined_withdrawal",
+     as: :request_combined_withdrawal_payments
   # =====================================
   # HOME PAGE
   # =====================================
@@ -168,10 +176,6 @@ delete "/switch-account",
   get "/payments",
       to: "payments#index",
       as: :payments
-
-  post "/payments/:earning_id/request-withdrawal",
-       to: "payments#request_withdrawal",
-       as: :request_withdrawal_payment
 
 
   # =====================================

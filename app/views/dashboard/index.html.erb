@@ -1,4 +1,4 @@
-
+﻿
 <style>
   .sp-layout {
     display: flex;
@@ -313,55 +313,61 @@
       MAIN MENU
     </div>
 
+
     <nav class="sp-nav">
 
-      <%= link_to "▦ Dashboard",
+      <%= link_to "\u{25A0} Dashboard",
           dashboard_path,
           class: "sp-active",
           data: { turbo_frame: "workspace" } %>
 
-      <%= link_to "♙ My Profile",
+      <%= link_to "\u{1F464} My Profile",
           profile_path,
           data: { turbo_frame: "workspace" } %>
 
-      <%= link_to "▤ Writing Tasks",
+      <%= link_to "\u{1F4DA} Writing Tasks",
           writing_tasks_path,
           data: { turbo_frame: "workspace" } %>
 
-      <%= link_to "▣ My Submissions",
+      <%= link_to "\u{1F4CB} My Submissions",
           submissions_path,
           data: { turbo_frame: "workspace" } %>
 
-      <%= link_to "💰 Payments",
+      <%= link_to "\u{1F4B0} Payments",
           payments_path,
           data: { turbo_frame: "workspace" } %>
 
       <% if current_user.admin? %>
 
-        <%= link_to "💳 Payment Management",
+        <%= link_to "\u{1F4B3} Payment Management",
             admin_task_earnings_path,
             data: { turbo_frame: "workspace" } %>
 
-        <%= link_to "✓ Account Verification",
+        <%= link_to "\u{2713} Account Verification",
             admin_registration_verifications_path,
             data: { turbo_frame: "workspace" } %>
 
+        <%= link_to "\u{1F4B8} Withdrawal Requests",
+            admin_withdrawal_requests_path,
+            data: { turbo_frame: "workspace" } %>
+
       <% end %>
-      </nav>
+    </nav>
+
 
       <!-- SETTINGS AT BOTTOM OF SIDEBAR -->
-  
+
       <div class="sp-sidebar-bottom">
-  
-        <%= link_to "⚙ Settings",
+
+      <%= link_to "\u{2699} Settings",
             settings_path,
             class: "sp-settings-link",
             data: { turbo_frame: "workspace" } %>
-  
+
       </div>
-  
+
     </aside>
-    
+
 
   <!-- MAIN CONTENT AREA -->
 
@@ -415,66 +421,61 @@
 
       <div class="sp-cards">
 
-        <!-- WRITING TASKS -->
 
-        <div class="sp-card">
+<!-- WRITING TASKS -->
 
-          <div class="sp-card-icon">📚</div>
+<div class="sp-card">
+  <div class="sp-card-icon">&#128218;</div>
 
-          <h3>Writing Tasks</h3>
+  <h3>Writing Tasks</h3>
 
-          <p>
-            Discover available reading assignments
-            and improve your writing skills.
-          </p>
+  <p>
+    Discover available reading assignments
+    and improve your writing skills.
+  </p>
 
-          <%= link_to "Explore Tasks →",
-              writing_tasks_path,
-              data: { turbo_frame: "workspace" } %>
-
-        </div>
-
-
-        <!-- SUBMISSIONS -->
-
-        <div class="sp-card">
-
-          <div class="sp-card-icon">📝</div>
-
-          <h3>My Submissions</h3>
-
-          <p>
-            View your submitted summaries and
-            track your assignment progress.
-          </p>
-
-          <%= link_to "View Submissions →",
-              submissions_path,
-              data: { turbo_frame: "workspace" } %>
-
-        </div>
+  <%= link_to "Explore Tasks →",
+      writing_tasks_path,
+      data: { turbo_frame: "workspace" } %>
+</div>
 
 
-        <!-- PROFILE -->
+<!-- SUBMISSIONS -->
 
-        <div class="sp-card">
+<div class="sp-card">
+  <div class="sp-card-icon">&#128221;</div>
 
-          <div class="sp-card-icon">👤</div>
+  <h3>My Submissions</h3>
 
-          <h3>My Profile</h3>
+  <p>
+    View your submitted summaries and
+    track your assignment progress.
+  </p>
 
-          <p>
-            View and update your personal
-            account information.
-          </p>
+  <%= link_to "View Submissions →",
+      submissions_path,
+      data: { turbo_frame: "workspace" } %>
+</div>
 
-          <%= link_to "Manage Profile →",
-              profile_path,
-              data: { turbo_frame: "workspace" } %>
 
-        </div>
+<!-- PROFILE -->
 
-      </div>
+<div class="sp-card">
+  <div class="sp-card-icon">&#128100;</div>
+
+  <h3>My Profile</h3>
+
+  <p>
+    View and update your personal
+    account information.
+  </p>
+
+  <%= link_to "Manage Profile →",
+      profile_path,
+      data: { turbo_frame: "workspace" } %>
+</div>
+
+</div>
 
 
       <!-- ACCOUNT INFORMATION -->
@@ -499,43 +500,44 @@
 
           <% if current_user.admin? %>
 
-            <span class="sp-status">
-              Administrator Account
-            </span>
+          <span class="sp-status">
+            Administrator Account
+          </span>
 
-          <% elsif current_user.registration_verified? %>
+        <% elsif current_user.registration_verified? %>
 
-            <span class="sp-status">
-              Verified Writer
-            </span>
+          <span class="sp-status">
+            Verified Writer
+          </span>
 
-          <% elsif current_user.registration_payment_submitted? %>
+        <% elsif current_user.registration_payment_submitted? %>
 
-            <span class="sp-status-warning">
-              Payment Awaiting Verification
-            </span>
+          <span class="sp-status-warning">
+            Payment Awaiting Verification
+          </span>
 
-          <% elsif current_user.registration_status == "payment_rejected" %>
+        <% elsif current_user.registration_status == "payment_rejected" %>
 
-            <span class="sp-status-rejected">
-              Payment Reference Rejected
-            </span>
+          <span class="sp-status-rejected">
+            Payment Reference Rejected
+          </span>
 
-          <% else %>
+        <% else %>
 
-            <span class="sp-status-warning">
-              Unverified Writer
-            </span>
+          <span class="sp-status-warning">
+            Unverified Writer
+          </span>
 
-          <% end %>
-
+        <% end %>
         </p>
 
         <% unless current_user.admin? || current_user.registration_verified? %>
 
-          <p>
-            Your writer account requires registration payment
-            verification before accessing additional assignments.
+        <p>
+        You can access published writing assignments and submit
+        your work. Registration verification is required before
+        you can withdraw your earnings.
+      </p>
 
             <%= link_to "View Verification Details",
                 new_registration_payment_path,
@@ -550,7 +552,7 @@
       <!-- FOOTER -->
 
       <div class="sp-footer">
-        ScribePass © <%= Date.current.year %>.
+      ScribePass &copy; <%= Date.current.year %>.
         Empowering writers through learning and practice.
       </div>
 

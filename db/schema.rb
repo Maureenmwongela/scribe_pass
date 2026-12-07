@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_141423) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_04_015702) do
   create_table "payout_profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "payment_method"
@@ -91,6 +91,42 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_141423) do
     t.index ["registration_status"], name: "index_users_on_registration_status"
   end
 
+  create_table "withdrawal_request_items", force: :cascade do |t|
+    t.integer "withdrawal_request_id", null: false
+    t.integer "task_earning_id", null: false
+    t.decimal "allocated_payout_amount", precision: 12, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_earning_id"], name: "index_withdrawal_request_items_on_task_earning_id"
+    t.index ["withdrawal_request_id", "task_earning_id"], name: "index_withdrawal_items_on_request_and_earning", unique: true
+    t.index ["withdrawal_request_id"], name: "index_withdrawal_request_items_on_withdrawal_request_id"
+  end
+
+  create_table "withdrawal_requests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "status", default: "requested", null: false
+    t.string "payment_method", null: false
+    t.string "account_name"
+    t.string "mpesa_phone"
+    t.string "bank_name"
+    t.string "bank_account_name"
+    t.string "bank_account_number"
+    t.string "bank_branch"
+    t.string "paypal_email"
+    t.datetime "requested_at", null: false
+    t.datetime "reviewed_at"
+    t.datetime "paid_at"
+    t.decimal "payout_amount", precision: 12, scale: 2
+    t.string "payout_currency"
+    t.string "paid_via"
+    t.string "payment_reference"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "status"], name: "index_withdrawal_requests_on_user_id_and_status"
+    t.index ["user_id"], name: "index_withdrawal_requests_on_user_id"
+  end
+
   create_table "writing_tasks", force: :cascade do |t|
     t.string "title"
     t.text "description"
@@ -113,4 +149,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_141423) do
   add_foreign_key "submissions", "writing_tasks"
   add_foreign_key "task_earnings", "submissions"
   add_foreign_key "task_earnings", "users"
+  add_foreign_key "withdrawal_request_items", "task_earnings"
+  add_foreign_key "withdrawal_request_items", "withdrawal_requests"
+  add_foreign_key "withdrawal_requests", "users"
 end

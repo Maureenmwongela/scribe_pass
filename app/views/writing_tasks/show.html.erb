@@ -63,12 +63,43 @@
 
         </div>
 
-      <% else %>
+        <% else %>
 
         <!-- ACCESSIBLE WRITING ASSIGNMENT -->
 
-        <div class="dashboard-profile">
+        <% if !current_user.admin? && !current_user.registration_verified? %>
 
+          <div class="membership-lock-card">
+
+            <p class="eyebrow">SCRIBEPASS ACCOUNT VERIFICATION</p>
+
+            <h2>Verify Your Account – KES 500</h2>
+
+            <p>
+              You can continue completing writing assignments and
+              earning money. To become eligible for withdrawals,
+              complete your one-time KES 500 account verification.
+            </p>
+
+            <%= button_to "Prompt Me to Pay KES 500",
+                registration_payment_prompt_path,
+                method: :post,
+                params: { reason: "task_access" },
+                class: "membership-prompt-button" %>
+
+            <p class="membership-already-paid">
+              Have you already paid?
+            </p>
+
+            <%= link_to "Submit My Payment Reference",
+                new_registration_payment_path,
+                class: "dashboard-card-link" %>
+
+          </div>
+
+        <% end %>
+
+        <div class="dashboard-profile">
           <% if @writing_task.trial? && !current_user.admin? %>
             <span class="trial-task-badge">OFFICIAL TRIAL ASSIGNMENT</span>
           <% end %>

@@ -1,0 +1,473 @@
+
+<style>
+.withdrawal-admin-page {
+  min-height: 100vh;
+  padding: 35px 20px 60px;
+  background: #f3f6fb;
+  color: #243247;
+  font-family: Arial, sans-serif;
+}
+
+.withdrawal-admin-page .page-container {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.withdrawal-admin-page .page-header {
+  background: linear-gradient(135deg, #102746, #174f83);
+  color: white;
+  padding: 30px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 5px 18px rgba(20, 45, 75, 0.12);
+}
+
+.withdrawal-admin-page .page-header h2 {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.withdrawal-admin-page .page-header p {
+  color: #d6e5f5;
+  margin: 0;
+  font-size: 15px;
+}
+
+.withdrawal-admin-page .back-link {
+  display: inline-block;
+  margin-bottom: 22px;
+  padding: 10px 17px;
+  border-radius: 7px;
+  background: white;
+  color: #174f83;
+  text-decoration: none;
+  border: 1px solid #dce5ef;
+  font-weight: 600;
+}
+
+.withdrawal-admin-page .back-link:hover {
+  background: #e9f2fc;
+}
+
+.withdrawal-admin-page .withdrawal-card {
+  background: white;
+  border: 1px solid #e1e8f0;
+  border-radius: 13px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 14px rgba(30, 55, 80, 0.06);
+}
+
+.withdrawal-admin-page .writer-name {
+  font-size: 19px;
+  font-weight: 700;
+  color: #183653;
+  margin-bottom: 5px;
+}
+
+.withdrawal-admin-page .writer-email {
+  color: #718096;
+  font-size: 14px;
+}
+
+.withdrawal-admin-page .request-amount {
+  font-size: 27px;
+  font-weight: 800;
+  color: #174f83;
+  text-align: right;
+}
+
+.withdrawal-admin-page .request-date {
+  color: #77869a;
+  font-size: 13px;
+}
+
+.withdrawal-admin-page .status-label {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #e8eef5;
+  color: #42566e;
+}
+
+.withdrawal-admin-page .status-requested {
+  background: #fff2d6;
+  color: #956000;
+}
+
+.withdrawal-admin-page .status-approved {
+  background: #dff6e8;
+  color: #167343;
+}
+
+.withdrawal-admin-page .status-rejected {
+  background: #fde5e5;
+  color: #b42323;
+}
+
+.withdrawal-admin-page .status-paid {
+  background: #e1edff;
+  color: #2059a5;
+}
+
+.withdrawal-admin-page hr {
+  border: 0;
+  border-top: 1px solid #e8edf3;
+  margin: 22px 0;
+}
+
+.withdrawal-admin-page h6 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #183653;
+  margin-bottom: 15px;
+}
+
+.withdrawal-admin-page p {
+  line-height: 1.7;
+}
+
+.withdrawal-admin-page .table-responsive {
+  overflow-x: auto;
+}
+
+.withdrawal-admin-page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.withdrawal-admin-page th {
+  background: #edf3f9;
+  color: #294766;
+  font-weight: 700;
+  text-align: left;
+}
+
+.withdrawal-admin-page th,
+.withdrawal-admin-page td {
+  padding: 13px;
+  border: 1px solid #e2e9f1;
+  font-size: 13px;
+}
+
+.withdrawal-admin-page .action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.withdrawal-admin-page .btn {
+  display: inline-block;
+  padding: 10px 17px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.withdrawal-admin-page .btn-success {
+  background: #16834b;
+  color: white;
+}
+
+.withdrawal-admin-page .btn-danger {
+  background: #c93636;
+  color: white;
+}
+
+.withdrawal-admin-page .btn-primary {
+  background: #174f83;
+  color: white;
+}
+
+.withdrawal-admin-page .btn:hover {
+  filter: brightness(0.92);
+}
+
+.withdrawal-admin-page .form-control,
+.withdrawal-admin-page .form-select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  margin-top: 7px;
+  border: 1px solid #ccd7e3;
+  border-radius: 7px;
+  background: white;
+  font-size: 14px;
+}
+
+.withdrawal-admin-page .mb-3 {
+  margin-bottom: 17px;
+}
+
+.withdrawal-admin-page .empty-state {
+  background: white;
+  border: 1px solid #e1e8f0;
+  border-radius: 13px;
+  padding: 45px 20px;
+  text-align: center;
+  color: #64748b;
+  box-shadow: 0 4px 14px rgba(30, 55, 80, 0.05);
+}
+
+.withdrawal-admin-page .empty-state h4 {
+  color: #183653;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 650px) {
+  .withdrawal-admin-page {
+    padding: 20px 12px 40px;
+  }
+
+  .withdrawal-admin-page .withdrawal-card {
+    padding: 17px;
+  }
+
+  .withdrawal-admin-page .request-amount {
+    text-align: left;
+    margin-top: 15px;
+  }
+
+  .withdrawal-admin-page .page-header {
+    padding: 22px;
+  }
+
+  .withdrawal-admin-page .page-header h2 {
+    font-size: 22px;
+  }
+}
+</style>
+
+<div class="withdrawal-admin-page">
+  <div class="page-container">
+  <div class="page-header">
+  <h2>Writer Withdrawal Requests</h2>
+  <p>Review, approve and manage combined writer withdrawals.</p>
+</div>
+
+<%= link_to "Back to Task Earnings",
+admin_task_earnings_path,
+class: "back-link" %>
+  <% if @withdrawal_requests.any? %>
+    <% @withdrawal_requests.each do |request| %>
+        <div class="withdrawal-card">
+        <div class="card-body">
+
+          <div class="d-flex justify-content-between flex-wrap">
+            <div>
+            <div class="writer-name">
+            <%= request.user.full_name %>
+          </div>
+
+          <div class="writer-email">
+            <%= request.user.email %>
+          </div>
+              <small>
+                Requested:
+                <%= request.requested_at&.strftime("%d %B %Y, %I:%M %p") %>
+              </small>
+            </div>
+
+            <div>
+              <h4>
+                $<%= number_with_precision(request.amount, precision: 2) %>
+              </h4>
+
+              <span class="status-label status-<%= request.status %>">
+  <%= request.status.humanize %>
+</span>
+            </div>
+          </div>
+
+          <hr>
+
+          <h6>Payment Details Submitted</h6>
+
+          <p>
+            <strong>Method:</strong>
+            <%= request.payment_method.humanize %>
+          </p>
+
+          <% if request.payment_method == "mpesa" %>
+            <p><strong>Account Name:</strong> <%= request.account_name %></p>
+            <p><strong>M-Pesa Number:</strong> <%= request.mpesa_phone %></p>
+          <% elsif request.payment_method == "bank" %>
+            <p><strong>Bank:</strong> <%= request.bank_name %></p>
+            <p><strong>Account Name:</strong> <%= request.bank_account_name %></p>
+            <p><strong>Account Number:</strong> <%= request.bank_account_number %></p>
+            <p><strong>Branch:</strong> <%= request.bank_branch %></p>
+          <% elsif request.payment_method == "paypal" %>
+            <p><strong>PayPal Email:</strong> <%= request.paypal_email %></p>
+          <% end %>
+
+          <hr>
+
+          <h6>Included Task Earnings</h6>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Original Earning</th>
+                  <th>Withdrawal Status</th>
+                  <th>Allocated Payout</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% request.withdrawal_request_items.each do |item| %>
+                  <tr>
+                    <td>
+                      <%= item.task_earning.submission.writing_task.title %>
+                    </td>
+                    <td>
+                      $<%= number_with_precision(item.task_earning.amount, precision: 2) %>
+                    </td>
+                    <td>
+                      <%= item.task_earning.withdrawal_status.humanize %>
+                    </td>
+                    <td>
+                      <% if item.allocated_payout_amount.present? %>
+                        <%= number_with_precision(item.allocated_payout_amount, precision: 2) %>
+                        <%= request.payout_currency %>
+                      <% else %>
+                        —
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <% if request.status == "requested" %>
+          <div class="action-buttons">
+
+              <%= button_to "Approve Request",
+                            approve_admin_withdrawal_request_path(request),
+                            method: :patch,
+                            class: "btn btn-success",
+                            form: {
+                              data: {
+                                turbo_confirm: "Approve this combined withdrawal request?"
+                              }
+                            } %>
+
+              <%= button_to "Reject Request",
+                            reject_admin_withdrawal_request_path(request),
+                            method: :patch,
+                            class: "btn btn-danger",
+                            form: {
+                              data: {
+                                turbo_confirm: "Reject this request? Its earnings will become eligible for a future withdrawal."
+                              }
+                            } %>
+
+            </div>
+
+          <% elsif request.status == "approved" %>
+
+            <hr>
+
+            <h6>Record Completed Payment</h6>
+
+            <%= form_with model: request,
+                          url: mark_paid_admin_withdrawal_request_path(request),
+                          method: :patch do |f| %>
+
+              <div class="mb-3">
+                <%= f.label :payout_amount, "Amount Actually Paid" %>
+                <%= f.number_field :payout_amount,
+                                   step: "0.01",
+                                   min: "0.01",
+                                   required: true,
+                                   class: "form-control" %>
+              </div>
+
+              <div class="mb-3">
+                <%= f.label :payout_currency, "Payment Currency" %>
+                <%= f.select :payout_currency,
+                             [["USD", "USD"], ["KES", "KES"]],
+                             { selected: "USD" },
+                             class: "form-select",
+                             required: true %>
+              </div>
+
+              <div class="mb-3">
+                <%= f.label :paid_via, "Payment Method" %>
+                <%= f.select :paid_via,
+                             [[request.payment_method.humanize, request.payment_method]],
+                             {},
+                             class: "form-select",
+                             required: true %>
+              </div>
+
+              <div class="mb-3">
+                <%= f.label :payment_reference, "Payment Reference" %>
+                <%= f.text_field :payment_reference,
+                                 required: true,
+                                 class: "form-control" %>
+              </div>
+
+              <%= f.submit "Record Payment",
+                           class: "btn btn-primary",
+                           data: {
+                             turbo_confirm: "Confirm that this withdrawal has actually been paid?"
+                           } %>
+
+            <% end %>
+
+          <% elsif request.status == "paid" %>
+
+            <hr>
+
+            <h6>Payment Completed</h6>
+
+            <p>
+              <strong>Paid:</strong>
+              <%= number_with_precision(request.payout_amount, precision: 2) %>
+              <%= request.payout_currency %>
+            </p>
+
+            <p>
+              <strong>Reference:</strong>
+              <%= request.payment_reference %>
+            </p>
+
+            <p>
+              <strong>Payment Date:</strong>
+              <%= request.paid_at&.strftime("%d %B %Y, %I:%M %p") %>
+            </p>
+
+          <% elsif request.status == "rejected" %>
+
+            <p class="text-danger mt-3">
+              This request was rejected. Its earnings can be requested again.
+            </p>
+
+          <% end %>
+
+        </div>
+      </div>
+    <% end %>
+
+  <% else %>
+
+  <div class="empty-state">
+  <h4>No Withdrawal Requests</h4>
+  <p>There are currently no withdrawal requests to review.</p>
+</div>
+  <% end %>
+</div>
+</div>

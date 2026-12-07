@@ -1,4 +1,4 @@
-class WritingTask < ApplicationRecord
+﻿class WritingTask < ApplicationRecord
 
   has_many :submissions, dependent: :destroy
 

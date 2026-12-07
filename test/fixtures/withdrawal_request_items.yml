@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  withdrawal_request: one
+  task_earning: one
+
+two:
+  withdrawal_request: two
+  task_earning: two

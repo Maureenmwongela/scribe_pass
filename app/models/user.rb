@@ -9,6 +9,7 @@ class User < ApplicationRecord
 
   has_many :submissions, dependent: :destroy
   has_many :task_earnings, dependent: :restrict_with_error
+  has_many :withdrawal_requests, dependent: :restrict_with_error
   has_one :payout_profile, dependent: :destroy
 
   REGISTRATION_STATUSES = %w[
@@ -46,13 +47,12 @@ class User < ApplicationRecord
     registration_status == "payment_submitted"
   end
 
-  # Administrators bypass writer verification.
-  # Ordinary writers need verified accounts for paid assignments.
+    # All registered writers can access published paid assignments.
+  # Verification is required for withdrawals, not task access.
 
   def can_access_paid_tasks?
-    admin? || registration_verified?
+    true
   end
-
   private
 
   def password_required?

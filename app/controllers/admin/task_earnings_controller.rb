@@ -48,32 +48,38 @@ module Admin
     end
 
     # APPROVE WITHDRAWAL
+      # APPROVE WITHDRAWAL
 
-    def approve_withdrawal
+def approve_withdrawal
+  if active_combined_withdrawal?
+    redirect_to admin_task_earnings_path,
+                alert: "This earning belongs to an active combined withdrawal request."
+    return
+  end
 
-      if @earning.status == "available" &&
-         @earning.withdrawal_status == "requested"
+  if @earning.status == "available" &&
+     @earning.withdrawal_status == "requested"
 
-        @earning.update!(
-          withdrawal_status: "approved",
-          withdrawal_reviewed_at: Time.current
-        )
+    @earning.update!(
+      withdrawal_status: "approved",
+      withdrawal_reviewed_at: Time.current
+    )
 
-        redirect_to admin_task_earnings_path,
-                    notice: "Withdrawal approved for #{@earning.user.full_name}."
-
-      else
-
-        redirect_to admin_task_earnings_path,
-                    alert: "This withdrawal request cannot be approved."
-
-      end
-
-    end
+    redirect_to admin_task_earnings_path,
+                notice: "Withdrawal approved for #{@earning.user.full_name}."
+  else
+    redirect_to admin_task_earnings_path,
+                alert: "This withdrawal request cannot be approved."
+  end
+end
 
     # REJECT WITHDRAWAL
-
     def reject_withdrawal
+      if active_combined_withdrawal?
+        redirect_to admin_task_earnings_path,
+                    alert: "This earning belongs to an active combined withdrawal request."
+        return
+      end
 
       if @earning.status == "available" &&
          @earning.withdrawal_status == "requested"
@@ -85,15 +91,12 @@ module Admin
 
         redirect_to admin_task_earnings_path,
                     notice: "Withdrawal request rejected. The writer can submit another request."
-
       else
-
         redirect_to admin_task_earnings_path,
                     alert: "This withdrawal request cannot be rejected."
-
       end
-
     end
+
 
     # RECORD ACTUAL PAYMENT
 
@@ -103,6 +106,11 @@ module Admin
       result = nil
 
       @earning.with_lock do
+
+        if active_combined_withdrawal?
+          result = :active_combined_request
+          next
+        end
 
         unless @earning.status == "available" &&
                @earning.withdrawal_status == "approved"
@@ -151,6 +159,11 @@ module Admin
         redirect_to admin_task_earnings_path,
                     notice: "Payment successfully recorded for #{@earning.user.full_name}."
 
+      when :active_combined_request
+
+        redirect_to admin_task_earnings_path,
+                    alert: "This earning belongs to an active combined withdrawal request. Process payment through the combined request."
+
       when :not_eligible
 
         redirect_to admin_task_earnings_path,
@@ -193,6 +206,12 @@ module Admin
         redirect_to dashboard_path,
                     alert: "Administrator access required."
       end
+    end
+
+    def active_combined_withdrawal?
+      @earning.withdrawal_requests.where(
+        status: %w[requested approved]
+      ).exists?
     end
 
     def payment_params

@@ -3,11 +3,11 @@
 one:
   writing_task: one
   user: one
-  content: MyText
-  status: MyString
+  content: This is a clear summary of the assigned reading.
+  status: reviewed
 
 two:
-  writing_task: two
+  writing_task: one
   user: two
-  content: MyText
-  status: MyString
+  content: This is another clear summary of the assigned reading.
+  status: reviewed

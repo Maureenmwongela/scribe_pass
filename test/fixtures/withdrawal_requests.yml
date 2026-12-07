@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  amount: 50.00
+  status: requested
+  payment_method: mpesa
+  account_name: Test User One
+  mpesa_phone: "0712345678"
+  requested_at: 2026-12-04 04:50:52
+
+two:
+  user: two
+  amount: 50.00
+  status: requested
+  payment_method: mpesa
+  account_name: Test User Two
+  mpesa_phone: "0723456789"
+  requested_at: 2026-12-04 04:50:52

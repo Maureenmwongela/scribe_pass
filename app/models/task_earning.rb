@@ -4,6 +4,8 @@ class TaskEarning < ApplicationRecord
   belongs_to :submission
   belongs_to :user
 
+  has_many :withdrawal_request_items, dependent: :restrict_with_error
+  has_many :withdrawal_requests, through: :withdrawal_request_items
   TASK_RATE = 10.00
 
   STATUSES = %w[

@@ -5,7 +5,6 @@ class RegistrationPaymentsController < ApplicationController
   before_action :require_writer
 
   # DISPLAY PAYMENT PAGE
-
   def new
     if current_user.registration_verified?
       redirect_to dashboard_path,
@@ -22,11 +21,8 @@ class RegistrationPaymentsController < ApplicationController
     @payment_reference = current_user.registration_payment_reference
   end
 
-
-  # SEND REGISTRATION PAYMENT PROMPT
-
+  # SEND PAYMENT DETAILS TO WRITER
   def prompt
-
     return_path = if params[:reason] == "withdrawal"
                     payments_path
                   else
@@ -41,7 +37,7 @@ class RegistrationPaymentsController < ApplicationController
 
     if current_user.registration_payment_submitted?
       redirect_to return_path,
-                  notice: "Your registration payment is already awaiting administrator verification."
+                  notice: "Your registration payment is already awaiting verification."
       return
     end
 
@@ -51,26 +47,28 @@ class RegistrationPaymentsController < ApplicationController
                "Unlocking additional writing assignments"
              end
 
-    RegistrationMailer.payment_prompt_requested(
-      current_user,
-      reason
-    ).deliver_later
+             begin
+              RegistrationMailer.payment_prompt_confirmation(
+                current_user,
+                reason
+              ).deliver_now
 
-    RegistrationMailer.payment_prompt_confirmation(
-      current_user,
-      reason
-    ).deliver_later
+            rescue StandardError => e
+              Rails.logger.error(
+                "Registration payment email failed: #{e.class}: #{e.message}"
+              )
 
-    redirect_to return_path,
-                notice: "Your KES 500 payment prompt request has been sent. Check your email for confirmation."
+              redirect_to return_path,
+                          alert: "We could not send your payment details. Please try again."
+              return
+            end
 
+            redirect_to return_path,
+                        notice: "Check your email for the payment details."
   end
 
-
   # SUBMIT PAYMENT TRANSACTION REFERENCE
-
   def create
-
     if current_user.registration_verified?
       redirect_to dashboard_path,
                   notice: "Your account is already verified."
@@ -106,26 +104,19 @@ class RegistrationPaymentsController < ApplicationController
       registration_status: "payment_submitted",
       registration_verified_at: nil
     )
-
       redirect_to dashboard_path,
                   notice: "Your payment reference has been submitted. Your account is awaiting administrator verification."
-
     else
-
       @payment_reference = reference
       flash.now[:alert] = current_user.errors.full_messages.to_sentence
 
       render :new, status: :unprocessable_entity
-
     end
-
   end
-
 
   private
 
   # REQUIRE LOGIN
-
   def require_login
     unless current_user
       redirect_to login_path,
@@ -133,9 +124,7 @@ class RegistrationPaymentsController < ApplicationController
     end
   end
 
-
   # PREVENT ADMINISTRATORS FROM USING WRITER PAYMENT REGISTRATION
-
   def require_writer
     if current_user&.admin?
       redirect_to dashboard_path,
@@ -143,9 +132,7 @@ class RegistrationPaymentsController < ApplicationController
     end
   end
 
-
   # PERMITTED PARAMETERS
-
   def registration_payment_params
     params.require(:registration_payment).permit(:reference)
   end

@@ -3,25 +3,19 @@
 one:
   submission: one
   user: one
-  amount: 9.99
-  currency: MyString
-  status: MyString
+  amount: 10.00
+  currency: USD
+  status: available
   approved_at: 2026-11-28 20:30:09
-  paid_at: 2026-11-28 20:30:09
-  paid_via: MyString
-  payment_reference: MyString
-  payout_amount: 9.99
-  payout_currency: MyString
+  withdrawal_status: requested
+  withdrawal_requested_at: 2026-12-04 04:50:52
 
 two:
   submission: two
   user: two
-  amount: 9.99
-  currency: MyString
-  status: MyString
+  amount: 10.00
+  currency: USD
+  status: available
   approved_at: 2026-11-28 20:30:09
-  paid_at: 2026-11-28 20:30:09
-  paid_via: MyString
-  payment_reference: MyString
-  payout_amount: 9.99
-  payout_currency: MyString
+  withdrawal_status: requested
+  withdrawal_requested_at: 2026-12-04 04:50:52

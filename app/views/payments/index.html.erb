@@ -25,7 +25,7 @@
         <h2>$10.00 USD</h2>
         <p>For every approved writing assignment.</p>
       </div>
-      <div class="payment-rate-icon">💰</div>
+      <div class="payment-rate-icon">&#128176;</div>
     </div>
 
     <!-- EARNINGS SUMMARY -->
@@ -35,27 +35,114 @@
     <div class="payment-summary-grid">
 
       <div class="payment-summary-card pending-card">
-        <span class="payment-summary-icon">⏳</span>
+        <span class="payment-summary-icon">&#9203;</span>
         <p>Pending Review</p>
         <h2><%= number_to_currency(@pending_total || 0, unit: "$") %></h2>
         <small><%= @pending_count %> task(s) awaiting review</small>
       </div>
 
       <div class="payment-summary-card available-card">
-        <span class="payment-summary-icon">💵</span>
+        <span class="payment-summary-icon">&#128181;</span>
         <p>Available Earnings</p>
         <h2><%= number_to_currency(@available_total || 0, unit: "$") %></h2>
         <small><%= @available_count %> approved task(s)</small>
       </div>
 
       <div class="payment-summary-card paid-card">
-        <span class="payment-summary-icon">✓</span>
+        <span class="payment-summary-icon">&#10003;</span>
         <p>Total Paid</p>
         <h2><%= number_to_currency(@paid_total || 0, unit: "$") %></h2>
         <small><%= @paid_count %> paid task(s)</small>
       </div>
 
     </div>
+
+
+
+    <!-- COMBINED WITHDRAWAL -->
+
+    <div class="payment-method-panel">
+
+      <div>
+        <h2>Withdraw Your Earnings</h2>
+        <p>
+          Request your entire eligible balance once it reaches
+          the $50.00 USD minimum.
+        </p>
+
+        <h2>
+          <%= number_to_currency(@available_total || 0, unit: "$") %>
+        </h2>
+
+        <p>
+          <%= @available_count %> eligible task(s)
+        </p>
+      </div>
+
+      <div>
+
+        <% if current_user.admin? %>
+
+          <span>Administrator accounts cannot request withdrawals.</span>
+
+          <% elsif !current_user.registration_verified? %>
+
+          <div class="withdrawal-locked">
+
+            <p>
+              Account verification required before withdrawal.
+            </p>
+
+            <p>
+              Complete your one-time KES 500 account verification
+              to become eligible to withdraw your approved earnings.
+            </p>
+
+            <%= button_to "Prompt Me to Pay KES 500",
+    registration_payment_prompt_path,
+    method: :post,
+    params: { reason: "withdrawal" },
+    class: "membership-prompt-button" %>
+            <p class="membership-already-paid">
+              Already made your payment?
+            </p>
+
+            <%= link_to "Submit My Payment Reference",
+                new_registration_payment_path,
+                class: "dashboard-card-link" %>
+
+          </div>
+
+        <% elsif !@payout_profile&.valid? %>
+
+          <%= link_to "Add Payment Details",
+              edit_payout_profile_path,
+              class: "payment-text-link" %>
+
+        <% elsif @available_total >= WithdrawalRequest::MINIMUM_WITHDRAWAL %>
+
+          <%= button_to "Request Full Withdrawal",
+              request_combined_withdrawal_payments_path,
+              method: :post,
+              class: "request-withdrawal-button",
+              form: {
+                data: {
+                  turbo_confirm: "You are requesting your full eligible balance of #{number_to_currency(@available_total, unit: '$')}. Continue?"
+                }
+              } %>
+
+        <% else %>
+
+          <span class="withdrawal-locked">
+            You need at least $50.00 USD to request a withdrawal.
+          </span>
+
+        <% end %>
+
+      </div>
+
+    </div>
+
 
     <!-- PAYMENT METHOD -->
 
@@ -185,89 +272,61 @@
                   <td class="withdrawal-action-cell">
 
                   <% if current_user.admin? %>
-                
+
                     <span>Administrator account</span>
-                
+
                   <% elsif current_user.registration_payment_submitted? %>
-                
+
                     <span class="withdrawal-pending">
                       Registration payment awaiting verification
                     </span>
-                
+
                   <% elsif !current_user.registration_verified? %>
-                
+
                     <span class="withdrawal-locked">
                       KES 500 verification required
                     </span>
-                
-                    <% if earning.status == "available" %>
-                
-                      <%= button_to "Prompt Me to Pay",
-                          registration_payment_prompt_path,
-                          method: :post,
-                          params: { reason: "withdrawal" },
-                          class: "request-withdrawal-button" %>
-                
-                    <% end %>
-                
-                    <%= link_to "View Verification Details",
-                        new_registration_payment_path,
-                        class: "payment-text-link" %>
-                
+
                   <% elsif earning.status == "paid" %>
-                
+
                     <span class="withdrawal-paid">
                       Paid
                     </span>
-                
+
                   <% elsif earning.withdrawal_status == "requested" %>
-                
+
                     <span class="withdrawal-pending">
-                      Awaiting Administrator Approval
+                      Included in a pending withdrawal request
                     </span>
-                
+
                   <% elsif earning.withdrawal_status == "approved" %>
-                
+
                     <span class="withdrawal-approved">
-                      Approved — Awaiting Payment
+                      Withdrawal approved &mdash; awaiting payment
                     </span>
-                
-                  <% elsif earning.status == "available" %>
-                
-                    <% if @payout_profile.present? %>
-                
-                      <%= button_to "Request Withdrawal",
-                          request_withdrawal_payment_path(earning),
-                          method: :post,
-                          class: "request-withdrawal-button",
-                          form: {
-                            data: {
-                              turbo_confirm: "Request withdrawal of this $10.00 USD earning?"
-                            }
-                          } %>
-                
-                    <% else %>
-                
-                      <%= link_to "Add Payment Details",
-                          edit_payout_profile_path,
-                          class: "payment-text-link" %>
-                
-                    <% end %>
-                
+
                   <% elsif earning.withdrawal_status == "rejected" %>
-                
+
                     <span class="withdrawal-rejected">
-                      Withdrawal Rejected
+                      Previous request rejected &mdash; eligible to request again
                     </span>
-                
+
+                  <% elsif earning.status == "available" %>
+
+                    <span class="withdrawal-approved">
+                      Available for combined withdrawal
+                    </span>
+
                   <% else %>
-                
+
                     <span>Not available</span>
-                
+
                   <% end %>
-                
+
                 </td>
-                
+
+
+
 
 
                 </tr>
@@ -283,7 +342,7 @@
       <% else %>
 
         <div class="empty-payment-history">
-          <div class="empty-payment-icon">📊</div>
+          <div class="empty-payment-icon"><&#128202;/div>
           <h3>No earnings recorded yet</h3>
           <p>
             Complete and submit your writing assignments to start

@@ -5,7 +5,7 @@
     <div class="dashboard-content">
 
       <div class="dashboard-welcome">
-        <p class="eyebrow">LEARN • PRACTISE • IMPROVE</p>
+        <p class="eyebrow">LEARN â€¢ PRACTISE â€¢ IMPROVE</p>
         <h1>Available Writing Tasks</h1>
         <p>
           Explore assignments, practise your writing skills
@@ -19,15 +19,6 @@
             class: "register-btn" %>
       <% end %>
 
-      <% unless current_user.admin? || current_user.registration_verified? %>
-        <div class="task-verification-banner">
-          <strong>Your account is currently unverified.</strong>
-          <p>
-            You can complete the trial assignment. Other published
-            assignments require the one-time KES 500 verification fee.
-          </p>
-        </div>
-      <% end %>
 
       <div class="dashboard-stats">
 
@@ -71,22 +62,11 @@
 
               </div>
 
-            <% elsif task.trial? || current_user.registration_verified? %>
+              <% else %>
 
               <%= link_to "Open Assignment",
                   writing_task_path(task),
                   class: "dashboard-card-link" %>
-
-            <% else %>
-
-              <%= link_to "View Assignment – Verification Required",
-                  writing_task_path(task),
-                  class: "locked-task-link" %>
-
-              <p class="task-lock-description">
-                Unlock this assignment by paying the KES 500
-                account verification fee.
-              </p>
 
             <% end %>
 

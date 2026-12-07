@@ -19,16 +19,12 @@ class SessionsController < ApplicationController
     end
   end
 
-  # NORMAL LOGOUT
-
   def destroy
     reset_session
 
     redirect_to root_path,
                 notice: "You have logged out successfully."
   end
-
-  # SWITCH TO ANOTHER ACCOUNT
 
   def switch_account
     reset_session
