@@ -42,12 +42,21 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
   config.action_mailer.delivery_method = :smtp
 
+  # Skip credential decryption during Docker asset precompilation.
+  if ENV["SECRET_KEY_BASE_DUMMY"] == "1"
+    gmail_username = ""
+    gmail_password = ""
+  else
+    gmail_username = Rails.application.credentials.dig(:gmail, :username)
+    gmail_password = Rails.application.credentials.dig(:gmail, :app_password).to_s.strip
+  end
+
   config.action_mailer.smtp_settings = {
     address: "smtp.gmail.com",
     port: 587,
     domain: "gmail.com",
-    user_name: Rails.application.credentials.dig(:gmail, :username),
-    password: Rails.application.credentials.dig(:gmail, :app_password).to_s.strip,
+    user_name: gmail_username,
+    password: gmail_password,
     authentication: :plain,
     enable_starttls_auto: true
   }
