@@ -25,6 +25,7 @@
       <div class="dashboard-profile">
 
         <% if current_user.admin? %>
+
           <h2>Writer Information</h2>
 
           <p>
@@ -38,29 +39,32 @@
           </p>
 
           <hr>
+
         <% end %>
+
+        <!-- SUBMISSION STATUS -->
 
         <h2>Submission Status</h2>
 
         <p>
           <strong>Status:</strong>
 
-          <% case @submission.status %>
-          <% when "pending" %>
-            <span style="color:#d97706; font-weight:bold;">
-              Pending Review
-            </span>
-          <% when "reviewed" %>
-            <span style="color:#16834a; font-weight:bold;">
-              Approved
-            </span>
-          <% when "rejected" %>
-            <span style="color:#dc2626; font-weight:bold;">
-              Rejected
-            </span>
-          <% else %>
-            <%= @submission.status.capitalize %>
-          <% end %>
+
+<% if @submission.status == "pending" %>
+<span style="color:#d97706; font-weight:bold;">
+  Pending Review
+</span>
+<% elsif @submission.status == "reviewed" %>
+<span style="color:#16834a; font-weight:bold;">
+  Approved
+</span>
+<% elsif @submission.status == "rejected" %>
+<span style="color:#dc2626; font-weight:bold;">
+  Rejected
+</span>
+<% else %>
+<%= @submission.status.capitalize %>
+<% end %>
 
         </p>
 
@@ -76,6 +80,143 @@
 
         <hr>
 
+        <!-- AI EVALUATION PANEL -->
+
+        <% if current_user.admin? %>
+
+          <% evaluation = @submission.ai_evaluation %>
+
+          <div class="dashboard-profile">
+
+            <h2>AI Writing Assessment</h2>
+
+            <div style="background:#fff7ed; border-left:4px solid #ea580c; padding:15px; border-radius:8px; margin:15px 0;">
+
+            <p style="color:#9a3412; font-weight:bold; margin:0 0 8px;">
+              MOCK ASSESSMENT — NOT A REAL AI MODEL
+            </p>
+
+            <p style="color:#7c2d12; margin:0; line-height:1.7;">
+              This assessment uses predefined heuristic rules, not a genuine
+              language model. Its scores and feedback are estimates only.
+              It is advisory and cannot approve, reject, or change a submission
+              or the writer's earnings. Only an administrator makes the final decision.
+            </p>
+
+          </div>
+            <% if evaluation.nil? %>
+
+              <p>
+                AI evaluation has not been created for this submission.
+              </p>
+
+            <% elsif evaluation.status == "queued" %>
+
+              <p style="color:#d97706; font-weight:bold;">
+                Evaluation queued — waiting for processing.
+              </p>
+
+            <% elsif evaluation.status == "processing" %>
+
+              <p style="color:#2563eb; font-weight:bold;">
+                Evaluation is currently processing.
+              </p>
+
+            <% elsif evaluation.status == "failed" %>
+
+              <p style="color:#dc2626; font-weight:bold;">
+                Evaluation failed.
+              </p>
+
+              <p>
+                <%= evaluation.error_message.presence ||
+                    "No additional error details are available." %>
+              </p>
+
+            <% elsif evaluation.completed? %>
+
+              <!-- OVERALL SCORE AND RECOMMENDATION -->
+
+              <div class="dashboard-stats">
+
+                <div class="dashboard-card">
+
+                  <h3>Overall Score</h3>
+
+                  <p style="font-size:2rem; font-weight:bold; color:#176b55;">
+                    <%= evaluation.score %>/100
+                  </p>
+
+                </div>
+
+                <div class="dashboard-card">
+
+                  <h3>Recommendation</h3>
+
+                  <p style="font-weight:bold;">
+                    <%= evaluation.recommendation.capitalize %>
+                  </p>
+
+                </div>
+
+              </div>
+
+              <!-- CRITERIA SCORES -->
+
+              <h3>Assessment Criteria</h3>
+
+              <% evaluation.criteria_scores.each do |criterion, score| %>
+
+                <p>
+                  <strong><%= criterion.humanize %>:</strong>
+                  <%= score %>/100
+                </p>
+
+              <% end %>
+
+              <!-- AI FEEDBACK -->
+
+              <h3>AI Feedback</h3>
+
+              <p style="line-height:1.8; color:#475569;">
+                <%= evaluation.feedback %>
+              </p>
+
+              <!-- EVALUATION INFORMATION -->
+
+<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-top:20px;">
+
+  <h3>Evaluation Information</h3>
+
+  <p style="font-size:0.9rem; color:#64748b;">
+    Evaluator:
+    <strong><%= evaluation.evaluator_label %></strong>
+  </p>
+
+  <p style="font-size:0.9rem; color:#64748b;">
+    Evaluation created:
+    <%= evaluation.created_at.strftime("%d %B %Y, %I:%M %p") %>
+  </p>
+
+  <p style="font-size:0.9rem; color:#64748b;">
+    Completed:
+    <%= evaluation.completed_at&.strftime("%d %B %Y, %I:%M %p") %>
+  </p>
+
+  <p style="font-size:0.85rem; color:#64748b;">
+    Assessment type: Mock / Heuristic
+  </p>
+
+</div>
+
+            <% end %>
+
+          </div>
+
+          <hr>
+
+        <% end %>
+
         <!-- ADMINISTRATOR REVIEW ACTIONS -->
 
         <% if current_user.admin? && @submission.status == "pending" %>
@@ -85,8 +226,8 @@
             <h2>Review This Submission</h2>
 
             <p>
-              Approve the work if it meets the assignment requirements,
-              or reject it if it does not.
+              Consider the submitted work and the AI assessment before
+              making your final decision.
             </p>
 
             <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:20px;">

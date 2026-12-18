@@ -1,0 +1,9 @@
+one:
+  submission: one
+  status: queued
+  criteria_scores: {}
+
+two:
+  submission: two
+  status: queued
+  criteria_scores: {}

@@ -10,7 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_04_015702) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_075741) do
+  create_table "ai_evaluations", force: :cascade do |t|
+    t.integer "submission_id", null: false
+    t.string "status", default: "queued", null: false
+    t.integer "score"
+    t.json "criteria_scores", default: {}, null: false
+    t.text "feedback"
+    t.string "recommendation"
+    t.string "ai_model"
+    t.datetime "evaluated_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "enqueue_attempted_at"
+    t.index ["submission_id"], name: "index_ai_evaluations_on_submission_id", unique: true
+    t.check_constraint "recommendation IS NULL OR recommendation IN ('approve', 'review', 'reject')", name: "ai_evaluations_valid_recommendation"
+    t.check_constraint "score IS NULL OR (score >= 0 AND score <= 100)", name: "ai_evaluations_score_range"
+    t.check_constraint "status IN ('queued', 'processing', 'completed', 'failed')", name: "ai_evaluations_valid_status"
+  end
+
   create_table "payout_profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "payment_method"
@@ -143,6 +162,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_04_015702) do
     t.index ["is_trial"], name: "index_writing_tasks_on_is_trial"
   end
 
+  add_foreign_key "ai_evaluations", "submissions"
   add_foreign_key "payout_profiles", "users"
   add_foreign_key "reading_articles", "writing_tasks"
   add_foreign_key "submissions", "users"
